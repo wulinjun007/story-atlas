@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从灵感、人物、情节到改稿，十章小说写作指南、原创练习、全球写作资料与 GitHub 项目。">
+  <meta name="theme-color" content="#ffffff">
+  <title>叙事图谱 · 小说写作知识库</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/icons.js" defer></script>
+  <script src="library.js" defer></script>
+  <script src="chapters.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <a class="brand" href="#home"><img src="assets/mark.svg" alt="" width="34" height="34">叙事图谱</a>
+    <nav aria-label="主导航">
+      <a href="#home">知识库</a>
+      <a href="#sources">全球资源</a>
+      <a href="#projects">GitHub 项目</a>
+      <a href="#study">我的书房</a>
+    </nav>
+    <div class="actions" id="actions"></div>
+  </div></header>
+  <aside id="error" hidden>浏览器存储不可用。新笔记只在本页保留，请及时导出。</aside>
+  <main id="main" tabindex="-1"><noscript>阅读知识库需要在浏览器中启用 JavaScript。</noscript></main>
+  <footer><div class="wrap"><span>叙事图谱 · 小说写作知识库</span><a href="#about">关于与来源</a></div></footer>
+  <dialog id="search" aria-label="搜索知识库">
+    <form id="searchbar" method="dialog"></form>
+    <div class="results" id="results"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
