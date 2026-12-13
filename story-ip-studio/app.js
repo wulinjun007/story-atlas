@@ -42,3 +42,26 @@ byId('copy-prompt').addEventListener('click',async()=>{const ok=await copyText(b
 // Native details keeps the navigation keyboard accessible; close it after a destination is chosen.
 const mobileMenu = document.querySelector('.mobile-menu');
 if (mobileMenu) mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { mobileMenu.open = false; }));
+
+// Third-party video requests begin only after the reader chooses to load one.
+const supportedVideos = new Set(['jrIogch5DBU','Qgbsz7Gnrd8','RSoRzTtwgP4']);
+const loadedVideoButtons = new WeakMap();
+document.querySelectorAll('.video-load').forEach(button => button.addEventListener('click', () => {
+  const id = button.dataset.video;
+  if (!supportedVideos.has(id)) return;
+  const frame = document.createElement('iframe');
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}`;
+  frame.title = button.dataset.title || '写作课程视频';
+  frame.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  const lesson = button.closest('.lesson');
+  if (lesson) loadedVideoButtons.set(lesson, button);
+  button.replaceWith(frame);
+}));
+document.querySelectorAll('.lesson').forEach(lesson => lesson.addEventListener('toggle', () => {
+  if (lesson.open) return;
+  const frame = lesson.querySelector('iframe');
+  const button = loadedVideoButtons.get(lesson);
+  if (frame && button) frame.replaceWith(button);
+}));

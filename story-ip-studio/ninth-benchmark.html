@@ -1,0 +1,182 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>本轮 GitHub 对标｜故事原点</title><style>body{background:#f7f9fc;color:#172537;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:56px 24px}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.2}h2{margin-top:3rem;font-size:1.9rem}h3{margin-top:2rem}p,li{line-height:1.85}table{display:block;overflow:auto;border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;min-width:100px;padding:12px;border-bottom:1px solid #d7deea}a{color:#145ab1}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff7;padding:18px;border-radius:12px}code{font-size:.9em}details{background:white;border:1px solid #dbe4ef;border-radius:14px;margin:10px 0;padding:18px}summary{font-weight:700;cursor:pointer}hr{margin:60px 0;border:0;border-top:1px solid #cfd9e6}.note{background:#eaf1fa;padding:20px;border-radius:14px}</style></head><body><main><p><a href="./">← 返回故事原点</a>　·　<a href="./deep.html">深入研究</a>　·　<a href="./performance.html">性能核对</a>　·　<a href="./benchmark.html">基准与验收</a>　·　<a href="./design50.html">设计对标</a></p><h1>第九项｜故事原点的编辑式阅读体验：基准和五轮验收</h1>
+<p>记录日期：2026-12-13（北京时间）。目标是让现有中文原创小说与故事 IP 网站更具体、更易读、有主题相关图片与视频，同时保留故事卡、研究资料及来源。用户描述的“没有 AI 感”没有客观的二元标准；这里将它拆为可观察条件，不声称能保证所有人都作相同审美判断。既有网站是工作基线，用户此次没有指定需要仿制的单一视觉范例；不以外部项目的风格或素材覆盖原有内容。</p>
+<h2>当次 GitHub 前 20 原榜</h2>
+<p>查询 <code>topic:typography web fork:false</code>，GitHub 仓库搜索，Stars 降序、每页 20，检索时间 2026-12-13，共 332 个命中（动态数）；<a href="https://github.com/search?q=topic%3Atypography+web+fork%3Afalse&amp;type=repositories&amp;s=stars&amp;o=desc">查看原榜</a>。该口径聚焦网页排版，它并非“最优秀”排行榜；主题标签和英文关键词会带来库、字体工具及误命中，保留原顺序以供复查。Stars 只是受欢迎程度，不能证明质量、可用性、维护或授权；具体字体与样例素材均须核实许可。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">#</th>
+<th>仓库</th>
+<th style="text-align: right;">Stars 快照</th>
+<th>对本次任务的适用与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><a href="https://github.com/ubuwaits/beautiful-web-type">beautiful-web-type</a></td>
+<td style="text-align: right;">7353</td>
+<td>字体样张与响应式；英文示例不能替代中文阅读验证。</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><a href="https://github.com/bradley/Blotter">Blotter</a></td>
+<td style="text-align: right;">3087</td>
+<td>创意文字特效；长文阅读和低动效场景不宜照搬。</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><a href="https://github.com/matejlatin/Gutenberg">Gutenberg</a></td>
+<td style="text-align: right;">2840</td>
+<td>字级、行高、文字宽度与垂直节奏；旧版工具与英文数值不直接移植。</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><a href="https://github.com/nevertoday/350-layout-compositions">350-layout-compositions</a></td>
+<td style="text-align: right;">937</td>
+<td>版式与构图参考索引；图例来源及许可需另核，不直接复用。</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><a href="https://github.com/zmmbreeze/lining.js">lining.js</a></td>
+<td style="text-align: right;">907</td>
+<td>逐行样式控制；装饰效果与阅读任务相关性有限。</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><a href="https://github.com/peterhry/CircleType">CircleType</a></td>
+<td style="text-align: right;">699</td>
+<td>弧形排字；故事说明正文不必引入。</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><a href="https://github.com/pmndrs/glyph">glyph</a></td>
+<td style="text-align: right;">420</td>
+<td>Web 图形排版引擎；动态三维字形不适合默认阅读。</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><a href="https://github.com/Typetura/Typetura">Typetura</a></td>
+<td style="text-align: right;">419</td>
+<td>响应式字体；可参考大小随空间变化，兼容性须核。</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td><a href="https://github.com/jolicode/JoliTypo">JoliTypo</a></td>
+<td style="text-align: right;">353</td>
+<td>文字细部排版；语言与格式适用边界须核实。</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><a href="https://github.com/fontplus/web-typography-glossary">web-typography-glossary</a></td>
+<td style="text-align: right;">337</td>
+<td>网页排版术语；日文语境与中文不可自动等同。</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td><a href="https://github.com/zmmbreeze/Entry.css">Entry.css</a></td>
+<td style="text-align: right;">335</td>
+<td>中文长文间距、阅读宽度与移动端；旧代码仅作方法参考。</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td><a href="https://github.com/justinhough/Centurion">Centurion</a></td>
+<td style="text-align: right;">324</td>
+<td>Web 框架与原型；本次无需迁框架。</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><a href="https://github.com/AdamMarsden/simple-typography">simple-typography</a></td>
+<td style="text-align: right;">312</td>
+<td>基础字体样式参考；需复核中文语言和字体。</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><a href="https://github.com/JubaKitiashvili/expo-pretext">expo-pretext</a></td>
+<td style="text-align: right;">258</td>
+<td>React Native 文字测量；当前静态网页不适合直接依赖。</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><a href="https://github.com/AIPMAndy/MDskill-Web">MDskill-Web</a></td>
+<td style="text-align: right;">194</td>
+<td>中文 Markdown 文章格式；不证明站点视觉和内容质量。</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td><a href="https://github.com/facjure/mesh">mesh</a></td>
+<td style="text-align: right;">173</td>
+<td>响应式网页字体工具；需核兼容和维护。</td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td><a href="https://github.com/countertype/three-text">three-text</a></td>
+<td style="text-align: right;">128</td>
+<td>Web 3D 字体渲染；对故事正文属于额外负担。</td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td><a href="https://github.com/AndrejGajdos/List-of-Free-Online-Tools-For-Front-end-Web-Development">List-of-Free-Online-Tools-For-Front-end-Web-Development</a></td>
+<td style="text-align: right;">100</td>
+<td>工具集合，非原始规范；信息年份和权限需复核。</td>
+</tr>
+<tr>
+<td style="text-align: right;">19</td>
+<td><a href="https://github.com/sebdesign/cap-height">cap-height</a></td>
+<td style="text-align: right;">88</td>
+<td>字体字高计算；对目前中文阅读体验非必要。</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td><a href="https://github.com/mundschenk-at/php-typography">php-typography</a></td>
+<td style="text-align: right;">78</td>
+<td>PHP 文本排版；现有静态网站没有 PHP 后端。</td>
+</tr>
+</tbody>
+</table>
+<h2>深读的原始资料和可检验迁移</h2>
+<ol>
+<li><a href="https://github.com/matejlatin/Gutenberg">Gutenberg README</a>：明确将字体大小、行高和文本宽度作为阅读的基础变量，使用基线来处理垂直节奏。<strong>转化</strong>：在首页、正文、研究与图解页面分别检查实际中文行长和段落层级；不要把英文样例的参数当作中文规范。原项目文档呈现的历史版本较旧；仅参考原则，未复制代码。</li>
+<li><a href="https://github.com/zmmbreeze/Entry.css">Entry.css README</a>：说明中文文章阅读、标题和正文节奏、响应式与中文排版等问题。<strong>转化</strong>：给长段说明清晰的段间距、稳定列宽、适合移动屏的换行，检查中文标点及超长链接；不直接把旧浏览器兼容声明当成今天的测试结果。</li>
+<li><a href="https://github.com/nevertoday/350-layout-compositions">350-layout-compositions README</a>：以构图、出版、字体网格、网页等分类展示不同信息组织。<strong>转化</strong>：按内容目的改变结构——案例用故事片段与旁注，工作台用明确的表单，视频用来源与主题说明，而非所有内容重复套卡片。图集里各图的权利与准确性需单独判断；不复制其图。</li>
+<li><a href="https://github.com/ubuwaits/beautiful-web-type">Beautiful Web Type README</a>：字体需结合实际字样、宽度和字体许可看效果。<strong>转化</strong>：检查真实中文文本、系统字体回退、粗细与换行；不把展示拉丁文的字体当成中文覆盖证明，不额外下载或加载大字体。</li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html">W3C：交互触发动画</a> 与 <a href="https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html">音频控制</a>：非必要交互动效应能关闭；音频应让用户控制，自动播放可能干扰阅读。<strong>转化</strong>：用户主动触发才加载和播放视频，提供清晰标题、来源、外部观看入口；尊重 <code>prefers-reduced-motion</code>。检查一两条规范不能称全站无障碍合规。</li>
+</ol>
+<h2>对标 → 本任务验收 → 检查方法</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>可观察条件</th>
+<th>检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 内容与措辞</td>
+<td>首屏解释网站能做什么；删掉不增加信息的宣传语和装饰标签；示例标为虚构</td>
+<td>逐段读首页、重要入口与示例；搜索重复空泛语句</td>
+</tr>
+<tr>
+<td>2. 阅读节奏</td>
+<td>中文标题不孤字；正文、表单、研究与图解采用适合各自内容的层级和列宽</td>
+<td>桌面、390px 视口、200% 缩放分别看首页和研究长页</td>
+</tr>
+<tr>
+<td>3. 主题图片与视频</td>
+<td>图片服务人物、冲突或写作过程；视频有明确题目、来源、时长/语言及观看入口；来源和素材权利可追溯</td>
+<td>图片能加载、有恰当 alt；核实媒体原始发布者、页面与可用性；不将片段介绍当作已完整观看</td>
+</tr>
+<tr>
+<td>4. 动效与交互</td>
+<td>状态变化有清楚反馈、不自动播放音频；减少动效时内容可见；故事卡与移动导航仍能使用</td>
+<td>键盘切换、复制、刷新保存、点击视频/折叠、prefers-reduced-motion；无法模拟的项目标未实测</td>
+</tr>
+<tr>
+<td>5. 合并与发布</td>
+<td>全站关键链接和主要流程可复现；记录各轮差异与修复；线上构建对应最终版本</td>
+<td>检查所有新旧页面、控制台、移动布局、静态资源和 Pages；真实读者与真人手机未测需明示</td>
+</tr>
+</tbody>
+</table>
+<p><strong>说明</strong>：以上是待执行的验收条件，不能将规划写成已完成的五轮。需分别记录每轮“发现 → 改动 → 检查结果”。</p><p><a href="./">← 返回首页</a></p></main></body></html>

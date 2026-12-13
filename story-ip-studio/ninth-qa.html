@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五轮优化记录｜故事原点</title><style>body{background:#f7f9fc;color:#172537;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:56px 24px}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.2}h2{margin-top:3rem;font-size:1.9rem}h3{margin-top:2rem}p,li{line-height:1.85}table{display:block;overflow:auto;border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;min-width:100px;padding:12px;border-bottom:1px solid #d7deea}a{color:#145ab1}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff7;padding:18px;border-radius:12px}code{font-size:.9em}details{background:white;border:1px solid #dbe4ef;border-radius:14px;margin:10px 0;padding:18px}summary{font-weight:700;cursor:pointer}hr{margin:60px 0;border:0;border-top:1px solid #cfd9e6}.note{background:#eaf1fa;padding:20px;border-radius:14px}</style></head><body><main><p><a href="./">← 返回故事原点</a>　·　<a href="./deep.html">深入研究</a>　·　<a href="./performance.html">性能核对</a>　·　<a href="./benchmark.html">基准与验收</a>　·　<a href="./design50.html">设计对标</a></p><h1>五轮视觉与内容优化记录</h1>
+<p>日期：2026-12-13。基线为此前已发布的“故事原点”，用户新增要求是减少模板感、连续优化五轮、补充有关联的图片与视频。此记录以实际文件修改与检查为准；“是否有 AI 感”包含主观判断，尚无外部读者测评，不能宣称零 AI 感或用户已验收。</p>
+<h2>本轮对标与验收</h2>
+<ul>
+<li>重新检索 GitHub 仓库：<code>topic:typography web fork:false</code>，按 Stars 降序取前 20。完整查询、原榜、逐项适用性及原始设计规范见 <a href="./ninth-benchmark.html">本轮对标</a>。Stars 仅反映热度；不适用或误命中保留并标注。</li>
+<li>页面应让读者快速找到故事示例、故事卡和创作方法；相关图片有说明和替代文字，视频标注发布者与语言，第三方播放器只在读者点击后加载。</li>
+<li>检查桌面与 390 / 320 px 视口、页面横向溢出、导航、故事卡保存读回、方向键切换、减弱动效、播放器加载与关闭行为；这些检查不能代替真人、真实手机和屏幕阅读器测试。</li>
+</ul>
+<h2>五轮修改</h2>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>观察到的问题</th>
+<th>本轮修改</th>
+<th>检查结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 内容</td>
+<td>首屏有抽象口号，读者不易知道要做什么</td>
+<td>标题和入口改为写短篇、查看示例；减少不必要英文标签；存储提示不预先声称已保存</td>
+<td>已检查链接和标题；读者是否理解未进行真人测试</td>
+</tr>
+<tr>
+<td>2 阅读层级</td>
+<td>英文标签、机械结构与小字低对比影响阅读</td>
+<td>优化中文换行、行高、章节分隔、小字颜色，并取消标题禁止换行</td>
+<td>320/390 px 未检测到水平溢出；自动测色只覆盖抽查项</td>
+</tr>
+<tr>
+<td>3 相关图片</td>
+<td>原首屏插画是抽象隐喻，与示例人物无关</td>
+<td>为录音修复师示例增加原创情境图和可分析短场景；图片注明 AI 生成，提供替代文字</td>
+<td>两种图片尺寸已加载；示例为虚构，未经过读者测试</td>
+</tr>
+<tr>
+<td>4 视频与动效</td>
+<td>网站没有写作视频；被动加载播放器会引入第三方请求</td>
+<td>增加三条作者或教育机构视频，显示用途、语言、出处与原始链接；点击后加载、收起时卸载播放器</td>
+<td>三个嵌入页面 HTTP 200 并显示对应标题；第一条视频在无头浏览器中播放进度约 1.5 秒，音频及字幕未验证</td>
+</tr>
+<tr>
+<td>5 回归与修复</td>
+<td>需确认操作和窄屏变化未破坏原功能</td>
+<td>修复收起课程后播放器可能继续后台播放；检查保存、键盘切换、视口和减少动效</td>
+<td>桌面/窄屏自动浏览器测试通过，具体覆盖和限制见下</td>
+</tr>
+</tbody>
+</table>
+<h2>实测范围与未验证</h2>
+<ul>
+<li>桌面 1440 px、移动视口 390 px 和 320 px：页面可加载；无页面级水平溢出；两张相关图片可加载，手机导航可展开。模拟视口不是实际手机。</li>
+<li>故事卡：填入示例后刷新可读回；工作流可以用键盘方向键切换。测试使用独立浏览器临时数据。</li>
+<li>使用浏览器模拟 <code>prefers-reduced-motion: reduce</code> 时，工作流切换面板无运行动画；不代表完成所有 WCAG 或屏幕阅读器测试。</li>
+<li>先检查页面无视频 iframe；用户点击后创建 YouTube nocookie iframe，三个视频响应 200 并显示预期频道和标题；第一条视频经点击后播放进度到约 1.5 秒；另外两条未实测播放。不能据此证明各网络、设备、音频或字幕均可用，也不表示完整观看。收起后 iframe 消失，再展开可重新载入，已回归。</li>
+<li>从本地服务检查所有 HTML 页面和资源链接。真实读者是否能理解故事、内容是否吸引、商业效果、素材权属在特定法域的最终判断，均未验证。</li>
+<li>
+<p>图片是本项目生成式 AI 情境图，不是现场照片；视频权利归原发布者。视频可能受地区、网络、平台和字幕设置影响。</p>
+</li>
+<li>
+<p>线上或本地视频由用户点击才请求；收起时销毁 iframe，避免后台继续播放。回归中默认 iframe 数为 0，载入后为 1，收起后为 0，重新载入为 1。</p>
+</li>
+</ul><p><a href="./">← 返回首页</a></p></main></body></html>
