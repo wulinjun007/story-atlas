@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>开源工作流研究｜故事原点</title><style>body{background:#f7f9fc;color:#172537;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:56px 24px}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.2}h2{margin-top:3rem;font-size:1.9rem}h3{margin-top:2rem}p,li{line-height:1.85}table{display:block;overflow:auto;border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;min-width:100px;padding:12px;border-bottom:1px solid #d7deea}a{color:#145ab1}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff7;padding:18px;border-radius:12px}code{font-size:.9em}details{background:white;border:1px solid #dbe4ef;border-radius:14px;margin:10px 0;padding:18px}summary{font-weight:700;cursor:pointer}hr{margin:60px 0;border:0;border-top:1px solid #cfd9e6}.note{background:#eaf1fa;padding:20px;border-radius:14px}</style></head><body><main><p><a href="./">← 返回故事原点</a>　·　<a href="./deep.html">深入研究</a>　·　<a href="./performance.html">性能核对</a>　·　<a href="./benchmark.html">基准与验收</a></p><div class="note"><strong>可操作的机制示意</strong><p>以下三条是设计路径，不代表候选项目的异常恢复已通过实测。点击查看各阶段。</p><details><summary>正常执行</summary><p>输入样题 → 记录版本 → 规划 → 生成候选 → 审稿 → 作者确认 → 提交正文及状态。</p></details><details><summary>模型超时</summary><p>停止等待 → 保留上一个检查点和产物 → 标记调用 ID → 核对是否有提交 → 只重试未完成步骤 → 作者确认。</p></details><details><summary>人工退回</summary><p>保留原稿与摘要 → 记录问题 → 定向重写 → 以新摘要重新审核 → 作者确认 → 归档前后版本。</p></details></div><h1>候选工作台综合初评</h1>
-<p>本轮对 <strong>18 个项目完成了文档层面的初评</strong>；用户要求的 20 项完整核查尚未完成，不能断言其他候选都不合格。研究查询词、范围和原始 GitHub 热度前 20 见<a href="./benchmark.html">基准与验收</a>。评分是基于可见资料的人工判断，不能当作独立测试、稳定性、文学质量或安全性的证明；按业务 40、本地与远程协同 30、追踪恢复 20、维护许可 10 分计算，缺证据时保守扣分。总分相同以 GitHub Stars 快照打破同分；Stars 只是热度。功能特性、版本和详细计分依据见下方逐项记录；没有实现证据的自动选模、跨模型交接和故障恢复一律标未验证。</p>
+<p>本轮对 <strong>20 个项目完成了文档层面的初评</strong>；完整模型试跑、界面截图与故障恢复验证仍未完成。研究查询词、范围和原始 GitHub 热度前 20 见<a href="./benchmark.html">基准与验收</a>。评分是基于可见资料的人工判断，不能当作独立测试、稳定性、文学质量或安全性的证明；按业务 40、本地与远程协同 30、追踪恢复 20、维护许可 10 分计算，缺证据时保守扣分。总分相同以 GitHub Stars 快照打破同分；Stars 只是热度。功能特性、版本和详细计分依据见下方逐项记录；没有实现证据的自动选模、跨模型交接和故障恢复一律标未验证。</p>
 <table>
 <thead>
 <tr>
@@ -272,7 +272,7 @@ cp config.example.yaml config.yaml
 <li>人工退回：保留原稿及其摘要 → 记录退回理由 → 定向重写 → 重新审核新摘要 → 人工确认。</li>
 </ol>
 <p>最值得移植的机制：<strong>正文版本摘要 + 审核记录绑定 + 可恢复的提交边界</strong>。只有版本与审核证据一致并完成作者确认后才更新正式稿。该做法是工程建议，不能保证文学质量或避免一切重复。</p>
-<p>未完成：20 项逐一图解与截图、本地与远程联合调用、真实多 Agent 样题、超时及人工退回故障注入、恢复不重复实测、读者盲评。缺少远程凭证时不得声称远程已测；也不应擅自触发可能收费的请求。</p>
+<p>未完成：完整界面截图与同样题端到端试跑、本地与远程联合调用、真实多 Agent 样题、超时及人工退回故障注入、恢复不重复实测、读者盲评。缺少远程凭证时不得声称远程已测；也不应擅自触发可能收费的请求。</p>
 <p>基线复试：在同一设定上将目标缩至约 100 字并在提示末尾加入 <code>/no_think</code>，仍使用 <code>qwen3:4b</code>、<code>num_predict=300</code>；耗时 30.53 秒，API 返回正文空字符串，人工修改 0，仍未通过样题。其输入与第一次长度要求不同，因此不能作为严格控制变量的性能比较；仅说明这次配置调整未获得正文。原始记录见 <code>work/fiction-baseline-retry.json</code>。</p>
 <hr />
 <h1>小说 IP 工作流：五项一手资料补充比较</h1>
