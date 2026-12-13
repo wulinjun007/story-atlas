@@ -1,0 +1,290 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基准与验收｜故事原点</title><style>body{background:#f7f9fc;color:#172537;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:56px 24px}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.2}h2{margin-top:3rem;font-size:1.9rem}h3{margin-top:2rem}p,li{line-height:1.85}table{display:block;overflow:auto;border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;min-width:100px;padding:12px;border-bottom:1px solid #d7deea}a{color:#145ab1}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff7;padding:18px;border-radius:12px}code{font-size:.9em}details{background:white;border:1px solid #dbe4ef;border-radius:14px;margin:10px 0;padding:18px}summary{font-weight:700;cursor:pointer}hr{margin:60px 0;border:0;border-top:1px solid #cfd9e6}.note{background:#eaf1fa;padding:20px;border-radius:14px}</style></head><body><main><p><a href="./">← 返回故事原点</a>　·　<a href="./deep.html">深入研究</a>　·　<a href="./performance.html">性能核对</a>　·　<a href="./benchmark.html">基准与验收</a></p><h1>原创小说与故事 IP：基准、来源与核验记录</h1>
+<p>记录日期：2026-12-13（北京时间）。范围是用户提供的“原创小说与故事 IP”主题和粘贴的八项任务；<strong>未提供已批准的小说原稿、人物或网站基线</strong>。以下材料用于设计与研究，不能证明网站、模型调用或读者市场结果已经通过测试。</p>
+<h2>任务约定</h2>
+<ul>
+<li>使用者：希望以 AI 辅助建立原创故事资产并探索长期价值的个人创作者。</li>
+<li>目标：能看懂从选题、故事试写、读者反馈、版本管理到权利/改编判断的下一步；追溯项目与事实；避免把生成数量当商业价值。</li>
+<li>内容与展示：中文网站、清晰的入口与导航、Apple 风格启发但不复制品牌资产；应链接源码/规则，标明来源级别。</li>
+<li>未知：题材、目标读者、作者已有文字及可投入时间均未提供；示例必须标注虚构，商业数据不得编造。</li>
+<li>费用：默认不新增付费；第三方模型使用可能收费。把仓库研究、实际运行、用户/市场验证分别记录。</li>
+</ul>
+<h2>先展示的对标与验收条件</h2>
+<table>
+<thead>
+<tr>
+<th>依据</th>
+<th>可迁移要求</th>
+<th>检查方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/zenstory-ai/oh-story-claudecode#%E7%9C%8B%E7%9C%8B%E5%AE%9E%E9%99%85%E6%95%88%E6%9E%9C">oh-story 创作状态卡</a></td>
+<td>将作者真相、读者已知、伏笔与下一章承诺分开；人审核后更新</td>
+<td>在页面找到清晰的台账字段和更新责任人；示例视为机制说明</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Narcooo/inkos">InkOS 的模型及工作入口</a></td>
+<td>模型配置、任务动作、输出物与状态分别说明；不得把切换模型叫自动路由</td>
+<td>逐项核对链接、配置/路由/执行/恢复的证据级别</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">AI Novel Writing Assistant</a></td>
+<td>区分按阶段确认、运行记录和模型不可用时的恢复</td>
+<td>查看页面是否有人工退回和异常路径；真实恢复须另行试跑</td>
+</tr>
+<tr>
+<td><a href="https://github.com/zenstory-ai/novel-to-game">novel-to-game</a></td>
+<td>改编应基于故事核心体验与可玩的最小原型，再做玩家测试</td>
+<td>核对是否有改编任务、失败条件、权利和玩家反馈要求</td>
+</tr>
+<tr>
+<td><a href="https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html">中国著作权法</a>、<a href="https://kdp.amazon.com/en_US/help/topic/G200672390">KDP 规则</a></td>
+<td>写明权利、AI 使用记录和平台规则适用范围</td>
+<td>检查来源、法律辖区及政策适用对象，不承诺自动确权</td>
+</tr>
+</tbody>
+</table>
+<h2>GitHub 前 20 原始热度榜</h2>
+<p><strong>检索</strong>：GitHub 仓库搜索 <code>novel AI in:name,description</code>；2026-12-13；以 Stars 降序，前 20，不按语言、许可或实际用途过滤。<a href="https://github.com/search?q=novel+AI+in%3Aname%2Cdescription&amp;type=repositories&amp;s=stars&amp;o=desc">原榜入口</a>。API 快照显示总命中 6,641 项；标题/描述有同词多义，保留不相关项以确保原榜完整。下表适用性基于项目描述的初筛；只有下面明确列出的项目作进一步阅读。Stars 会变化，且只能反映热度，不能证明小说质量、安全、维护或适用性。本表不是用户另行要求的按 40/30/20/10 权重筛选后工作台排行。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">原榜位</th>
+<th>仓库</th>
+<th style="text-align: right;">Stars 快照</th>
+<th>任务适用性／限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><a href="https://github.com/steven-tey/novel">steven-tey/novel</a></td>
+<td style="text-align: right;">16,476</td>
+<td>AI 编辑器基建；不是专门的长篇故事 IP 工作流</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><a href="https://github.com/Narcooo/inkos">Narcooo/inkos</a></td>
+<td style="text-align: right;">11,730</td>
+<td>长篇、脚本、改编工作流；详见深读</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><a href="https://github.com/zenstory-ai/oh-story-claudecode">zenstory-ai/oh-story-claudecode</a></td>
+<td style="text-align: right;">9,375</td>
+<td>中文连载状态与写作技能；详见深读</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><a href="https://github.com/YILING0013/AI_NovelGenerator">YILING0013/AI_NovelGenerator</a></td>
+<td style="text-align: right;">6,630</td>
+<td>分层规划、审阅并保存章节；详见深读</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><a href="https://github.com/PenglongHuang/chinese-novelist-skill">PenglongHuang/chinese-novelist-skill</a></td>
+<td style="text-align: right;">6,295</td>
+<td>中文小说写作技能和记忆；运行与许可义务待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><a href="https://github.com/BlinkDL/AI-Writer">BlinkDL/AI-Writer</a></td>
+<td style="text-align: right;">3,951</td>
+<td>中文生成模型与写作实验；并非完整创作工作台</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">ExplosiveCoderflome/AI-Novel-Writing-Assistant</a></td>
+<td style="text-align: right;">3,688</td>
+<td>可视化小说工作台、模型配置与恢复；详见深读</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><a href="https://github.com/Kedreamix/Linly-Talker">Kedreamix/Linly-Talker</a></td>
+<td style="text-align: right;">3,490</td>
+<td>同词误命中；数字人对话，不作为小说工作流候选</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td><a href="https://github.com/EthanYoQ/Pagekin">EthanYoQ/Pagekin</a></td>
+<td style="text-align: right;">3,284</td>
+<td>长篇小说跨平台软件；具体模型、日志、恢复能力待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><a href="https://github.com/t59688/arboris-novel">t59688/arboris-novel</a></td>
+<td style="text-align: right;">1,633</td>
+<td>AI 写作伙伴；当前适用性及许可待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td><a href="https://github.com/zenstory-ai/novel-to-game">zenstory-ai/novel-to-game</a></td>
+<td style="text-align: right;">1,388</td>
+<td>从小说改为游戏的技能；详见深读</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td><a href="https://github.com/syrizelink/OpenFic">syrizelink/OpenFic</a></td>
+<td style="text-align: right;">1,331</td>
+<td>跨平台创作工具；具体模型路由、恢复待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><a href="https://github.com/RhythmicWave/NovelForge">RhythmicWave/NovelForge</a></td>
+<td style="text-align: right;">1,303</td>
+<td>卡片、结构化生成与上下文引用；端到端交接待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><a href="https://github.com/mind-protocol/terminal-velocity">mind-protocol/terminal-velocity</a></td>
+<td style="text-align: right;">1,112</td>
+<td>多智能体生成小说案例；不等同可维护的个人工作台</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><a href="https://github.com/alfredxw/denova">alfredxw/denova</a></td>
+<td style="text-align: right;">1,088</td>
+<td>小说写作与角色扮演工作台；模型及数据位置待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td><a href="https://github.com/NUS-HPC-AI-Lab/Neural-Network-Diffusion">NUS-HPC-AI-Lab/Neural-Network-Diffusion</a></td>
+<td style="text-align: right;">1,087</td>
+<td>英语 novel 意为“新颖”，与小说写作无关；排除</td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td><a href="https://github.com/yuanbw2025/storyforge">yuanbw2025/storyforge</a></td>
+<td style="text-align: right;">1,086</td>
+<td>故事创作工作台；详细运行能力待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td><a href="https://github.com/wfcz10086/AI-automatically-generates-novels">wfcz10086/AI-automatically-generates-novels</a></td>
+<td style="text-align: right;">981</td>
+<td>小说、剧本和镜头生成；项目自述商业使用不构成独立证据</td>
+</tr>
+<tr>
+<td style="text-align: right;">19</td>
+<td><a href="https://github.com/Deng-m1/MaliangAINovalWriter">Deng-m1/MaliangAINovalWriter</a></td>
+<td style="text-align: right;">929</td>
+<td>多智能体长篇创作声明；准确支持与维护状态待核</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td><a href="https://github.com/modoojunko/awesome-novel-agent">modoojunko/awesome-novel-agent</a></td>
+<td style="text-align: right;">913</td>
+<td>小说创作智能体；实际数据位置、交接和恢复待核</td>
+</tr>
+</tbody>
+</table>
+<h2>深读记录：项目文档/作者示例，不等于本机实测</h2>
+<ol>
+<li><strong><a href="https://github.com/Narcooo/inkos">InkOS</a></strong>：README 说明 Studio、CLI、TUI 共用执行入口；<code>inkos doctor</code> 展示生效配置并尝试连接；服务清单包含 Ollama 与多家远程模型。命令展示创建书、写下一章、查看状态和导出。可借鉴“有效配置来源 + 确认卡 + 章节及导出分开”。模型所在位置取决于具体配置；本机未安装、未验证推理或恢复。2026-12-13 的 <code>git ls-remote</code> HEAD 为 <a href="https://github.com/Narcooo/inkos/tree/9a46f831a14d9b1e18dfa88ad578b26a6f395241"><code>9a46f831a14d</code></a>。</li>
+<li><strong><a href="https://github.com/zenstory-ai/oh-story-claudecode">oh-story-claudecode</a></strong>：README 作者给出作者真相、读者已知、活跃伏笔与下一章承诺分别记录的示例；章节完成后展示 state revision 和追踪文档重生成。可借用“章节提议→人工检查→状态提交→可回溯修订”。示例为作者报告，不能证明任意故事不出现矛盾。远端 HEAD 核验时镜像返回 429，本次版本未知。</li>
+<li><strong><a href="https://github.com/YILING0013/AI_NovelGenerator">AI Novel Generator</a></strong>：README 说明世界、角色、分卷/剧情弧/场景/章节分层，先审候选再保存；演示使用预设模型响应，因此只能证明展示流程，不能证明模型质量。主要安装指引为 Windows 和 Docker MongoDB 副本集，模型服务需自行配置；本机及 Mac 未试跑。</li>
+<li><strong><a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">AI Novel Writing Assistant</a></strong>：README 声明有按规划、正文和审阅等任务选择模型，运行记录、断线重连，以及 V1/V2 分别管理任务及恢复；支持按阶段确认。列 macOS 安装包，同时说明当前未 Apple 公证。默认 AGPL-3.0-only 且有 NOTICE；再分发及网络服务前需审阅原文。实际 Mac 安装、断点恢复和模型路由未验证。<code>ls-remote</code> HEAD <a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/tree/2b21d49ca8500277e6ae4f8011546562988f9740"><code>2b21d49ca850</code></a>。</li>
+<li><strong><a href="https://github.com/zenstory-ai/novel-to-game">novel-to-game</a></strong>：项目介绍小说拆解、玩法和美术策划、代码构建与盲玩验收的 agent 技能。可借鉴从人物处境和冲突抽出可操作机制，再让真实读者/玩家验证；自动盲玩不等于真实玩家反馈。改编授权、技能运行及质量未实测。HEAD <a href="https://github.com/zenstory-ai/novel-to-game/tree/89731b2efaa041596df281c37236560a498bb897"><code>89731b2efaa0</code></a>。</li>
+</ol>
+<p>补充候选（非原榜前 20）：<a href="https://github.com/mrigankad/NovelOS">NovelOS</a> README 描述每角色配置模型、故事档案、SQLite 和快照，HEAD <a href="https://github.com/mrigankad/NovelOS/tree/604f800e3705aed99de55519b627c51a170bb5ce"><code>604f800e3705</code></a>；<a href="https://github.com/yosrikhiari/Versatile">Versatile</a> README 描述本地 Ollama、浏览器 IndexedDB、按步骤检查点，HEAD <a href="https://github.com/yosrikhiari/Versatile/tree/409bdc91b6ce86441f280181bafe7175c1b3aad5"><code>409bdc91b6ce</code></a>。两者均为项目自述，未实测本地/远程、智能体交接及故障恢复。</p>
+<h2>事实来源与边界</h2>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>直接可支持的内容</th>
+<th>不支持的推论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html">中国国家版权局：著作权法</a></td>
+<td>第三条包括有独创性且可表现的文字作品</td>
+<td>不能仅凭文字或登记判断某 AI 作品必然享有完整权利</td>
+</tr>
+<tr>
+<td><a href="https://www.wipo.int/en/web/copyright/protection">WIPO：著作权保护范围</a></td>
+<td>一般原则上保护有独创性的表达，而非抽象想法</td>
+<td>不能据此断言具体角色、跨国改编的权利结论</td>
+</tr>
+<tr>
+<td><a href="https://www.copyright.gov/newsnet/2025/1060.html">美国版权局 2025 AI 报告说明</a></td>
+<td>美国语境下讨论人类决定足够表达要素；简单输入提示词本身不足</td>
+<td>不是中国法律，不等于 AI 辅助作品一律无保护</td>
+</tr>
+<tr>
+<td><a href="https://kdp.amazon.com/en_US/help/topic/G200672390">Amazon KDP 内容规则</a></td>
+<td>KDP 区分其定义的 AI-generated 与 AI-assisted，并要求披露前者</td>
+<td>不适用于所有平台；发布前应重查当前规则</td>
+</tr>
+<tr>
+<td><a href="https://authorsguild.org/resource/ai-best-practices-for-publishers/">Authors Guild 透明度建议</a></td>
+<td>提示 AI 检测存在误报和漏报，反对单靠检测结果作指控</td>
+<td>行业组织的建议，不是所有司法辖区的法律</td>
+</tr>
+</tbody>
+</table>
+<h2>交付验收记录（待主流程填写）</h2>
+<table>
+<thead>
+<tr>
+<th>要求</th>
+<th>方法</th>
+<th>当前结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本次原榜前 20、适用性和方法</td>
+<td>API 排序及仓库描述</td>
+<td>已记录；仅热度，不是业务排名</td>
+</tr>
+<tr>
+<td>3–5 个相关项目深读</td>
+<td>浏览原始 README 与作者示例</td>
+<td>5 个；全部未本机实测</td>
+</tr>
+<tr>
+<td>用户要求的 40/30/20/10 工作台 20 项比较、流程图及试跑</td>
+<td>同一样本与证据逐项验证</td>
+<td><strong>未完成</strong>；上面的热度榜不能替代</td>
+</tr>
+<tr>
+<td>来源和权利</td>
+<td>官方页面交叉核对</td>
+<td>记录来源与地域边界；具体业务及授权仍需审查</td>
+</tr>
+<tr>
+<td>网站主要页面、关键交互、移动端</td>
+<td>浏览器逐项操作</td>
+<td>待主流程测试</td>
+</tr>
+<tr>
+<td>GitHub Pages 部署</td>
+<td>部署后以公开 URL 读回</td>
+<td>待主流程测试</td>
+</tr>
+<tr>
+<td>真实读者／商业效果</td>
+<td>受众招募、试读及真实交易证据</td>
+<td>未验证</td>
+</tr>
+</tbody>
+</table>
+<h2>本轮实际交付及检查补充</h2>
+<ul>
+<li>用户 GitHub 已存在 <a href="https://github.com/wulinjun007/story-atlas">叙事图谱</a>，本项目作为独立站点；没有覆盖原项目。</li>
+<li>Chrome 本机桌面：主页可打开；填充虚构示例、切换第三个 AI 工作流阶段、刷新后读回本地故事卡均通过。首屏标题断行问题修复后复查通过。390×844 手机视口的首屏检查通过；非真实手机实测。</li>
+<li>研究页：浏览器中展开正常执行、模型超时、人工退回三个机制示意，内容可见；这些是设计示意，非故障注入实测。</li>
+<li>本地模型：<code>qwen3:4b</code> 两次均未写出符合要求的正文；一个为 92.64 秒后输出自我规划，另一次为 30.53 秒后正文为空，均失败且两次参数不同。</li>
+<li>AI Novel Workflow：隔离环境初始化、无模型 smoke test 通过；完整工作流未验证。Versatile：隔离开发服务器返回 HTML 和 HTTP 200，有运行时版本警告，模型与 UI 功能未测试。novel-studio 缺 Go；AI Novel Writing Assistant 的默认 Node/pnpm 版本不符，进一步隔离检查另见研究页。其他候选为文档或官方演示证据，不可作为实测结果。</li>
+<li>20 项工作台文档初评（非 20 项完整实测）、各自简要机制示意和一手链接已收录；非全部候选有真实截图或能直接运行样题的完整试跑命令。用户要求的全项目截图、前三项统一样题完整试跑、远程与本地协同、失败与退回恢复和防重复均未完成。</li>
+<li>首页本地资源字节与 loopback HTTP 测量见 <code>PERFORMANCE-REVIEW.md</code>；没有真实用户、真实手机或跨地区线上性能数据，也没有证据支持 100 倍提升。</li>
+<li>
+<p>用户没有验收本网站，也没有真实读者测试、交易或商业授权证据。新增付费服务：0；模型调用在本机；Token 精确用量不可用。</p>
+</li>
+<li>
+<p>综合扩至 20 项文档初评；排名第一的 StoryForge 仓库 API 标示约 946 MiB，而本机可用空间不足，本次没有克隆或安装，只检查了固定版文档与配置；故意停止下载以避免加重磁盘压力。</p>
+</li>
+</ul><p><a href="./">← 返回首页</a></p></main></body></html>

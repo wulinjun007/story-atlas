@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>性能核对｜故事原点</title><style>body{background:#f7f9fc;color:#172537;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:56px 24px}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.2}h2{margin-top:3rem;font-size:1.9rem}h3{margin-top:2rem}p,li{line-height:1.85}table{display:block;overflow:auto;border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;min-width:100px;padding:12px;border-bottom:1px solid #d7deea}a{color:#145ab1}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff7;padding:18px;border-radius:12px}code{font-size:.9em}details{background:white;border:1px solid #dbe4ef;border-radius:14px;margin:10px 0;padding:18px}summary{font-weight:700;cursor:pointer}hr{margin:60px 0;border:0;border-top:1px solid #cfd9e6}.note{background:#eaf1fa;padding:20px;border-radius:14px}</style></head><body><main><p><a href="./">← 返回故事原点</a>　·　<a href="./deep.html">深入研究</a>　·　<a href="./performance.html">性能核对</a>　·　<a href="./benchmark.html">基准与验收</a></p><h1>网站 100 倍能力核对：基线与待验证方案</h1>
+<p>核对日期：2026-12-13。对象为“故事原点”首页静态资源和本机 HTTP 服务；这是开发环境的测量，不代表 GitHub Pages、手机、跨地域网络或真实用户体验。当前网站未运行模型，不能据此推断创作效率或模型吞吐量。</p>
+<h2>能力与测量口径</h2>
+<p>选择“首页首次请求所需的 HTML、CSS、JavaScript 资源字节数”和“本机 HTTP 获取首页耗时”作为<strong>两个不同指标</strong>。字节数越低不自动意味着体验越快。没有真实用户样本，因此没有真实用户的首次内容绘制、交互延迟、百分位分布或转化率。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">实际基线</th>
+<th style="text-align: right;">100 倍目标</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首页三个资源原始大小</td>
+<td style="text-align: right;">HTML 18,637 + CSS 14,414 + JS 6,717 = 39,768 字节</td>
+<td style="text-align: right;">约 398 字节</td>
+<td>固定保留当前页面信息与交互的前提下，目标极激进；尚未证明存在可行实现或严格下界。</td>
+</tr>
+<tr>
+<td>本地离线 gzip -9 测算</td>
+<td style="text-align: right;">分别 7,554 + 4,217 + 3,356 = 15,127 字节</td>
+<td style="text-align: right;">相对原始值约 2.63 倍缩小</td>
+<td>是压缩实验，不代表生产网络实际传输；gzip 对已压缩产物不一定再有相同收益。</td>
+</tr>
+<tr>
+<td>本地 127.0.0.1 HTTP 获取首页</td>
+<td style="text-align: right;">20 次 curl；中位数 1.464 ms，最小 0.841 ms，最大 5.328 ms</td>
+<td style="text-align: right;">中位数约 0.0146 ms</td>
+<td>小样本包含调度、HTTP 和服务端开销，不等于页面渲染。目标远低于本次最小值，尚无数据支持。</td>
+</tr>
+</tbody>
+</table>
+<p>复现：在网站目录运行 <code>python3 -m http.server 18476 --bind 127.0.0.1</code>，对 <code>http://127.0.0.1:18476/</code> 用 <code>curl -s -o /dev/null -w '%{time_total}\n'</code> 重复请求；记录硬件、进程、负载、缓存和分位数。对文件分别读取字节数并用 gzip 压缩。对生产站应额外记录真实响应的 Content-Encoding、传输字节、网络区域、缓存状态以及浏览器性能指标；不得将这两组直接比较当作因果实验。</p>
+<h2>第一性原理与候选方案</h2>
+<ol>
+<li>访客需要接收并解析足够信息才能看到内容；网络、服务器、设备和浏览器各自有开销。先测用户真正遭遇的慢点，不能预先假定代码字节是瓶颈。</li>
+<li>若真实网络未启用压缩，检查托管服务实际响应与缓存配置。上面的离线结果可作为约 2.63 倍字节缩小的候选上限参考，但生产收益需实测；不宣称已配置或保证同样比例。</li>
+<li>如果性能记录显示首页启动受资源体积拖累，可评估删除未使用样式、压缩文件、拆分非首屏内容。需检查全部页面、键盘操作、存储与复制功能，不能以删除功能获得表面提升。静态站已经没有框架、后端或外部字体请求；重写架构不必然有收益。</li>
+<li>如果瓶颈来自跨地域延迟或 GitHub Pages 的可用性，先用多个地区、设备和冷暖缓存测量；服务更换可能改变成本和稳定性，不在“资源不增加”约束下默认可行。</li>
+<li>真实工作量可能在创作者写作和读者测试而不是页面加载。可另测从打开页面到保存一份可用故事卡的时间；比较相同任务及受试者，而非把模型字数视为价值。由于尚无真实用户基线，目前没有量化收益。</li>
+</ol>
+<h2>验证与停止条件</h2>
+<p>先固定代码版本、设备、网络与测试脚本；分别测 30 次以上冷缓存及暖缓存，并记录中位数和尾部延迟，同时用真实设备检查完整关键流程与可访问性。每次只变一个因素，保留对照版本；出现保存、复制、导航、可读性或其他回归即停止。只有在同一指标、同一边界、同一工作量下复现改进且无功能或可靠性回退，才可计算倍数。</p>
+<p>当前结论：<strong>没有证据证明能在不增加资源、不牺牲功能与维护性的条件下实现 100 倍。</strong>本项仅提交测量与候选方案，未为提速修改网站代码。</p><p><a href="./">← 返回首页</a></p></main></body></html>

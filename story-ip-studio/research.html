@@ -1,0 +1,740 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>开源工作流研究｜故事原点</title><style>body{background:#f7f9fc;color:#172537;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:56px 24px}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.2}h2{margin-top:3rem;font-size:1.9rem}h3{margin-top:2rem}p,li{line-height:1.85}table{display:block;overflow:auto;border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;min-width:100px;padding:12px;border-bottom:1px solid #d7deea}a{color:#145ab1}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9eff7;padding:18px;border-radius:12px}code{font-size:.9em}details{background:white;border:1px solid #dbe4ef;border-radius:14px;margin:10px 0;padding:18px}summary{font-weight:700;cursor:pointer}hr{margin:60px 0;border:0;border-top:1px solid #cfd9e6}.note{background:#eaf1fa;padding:20px;border-radius:14px}</style></head><body><main><p><a href="./">← 返回故事原点</a>　·　<a href="./deep.html">深入研究</a>　·　<a href="./performance.html">性能核对</a>　·　<a href="./benchmark.html">基准与验收</a></p><div class="note"><strong>可操作的机制示意</strong><p>以下三条是设计路径，不代表候选项目的异常恢复已通过实测。点击查看各阶段。</p><details><summary>正常执行</summary><p>输入样题 → 记录版本 → 规划 → 生成候选 → 审稿 → 作者确认 → 提交正文及状态。</p></details><details><summary>模型超时</summary><p>停止等待 → 保留上一个检查点和产物 → 标记调用 ID → 核对是否有提交 → 只重试未完成步骤 → 作者确认。</p></details><details><summary>人工退回</summary><p>保留原稿与摘要 → 记录问题 → 定向重写 → 以新摘要重新审核 → 作者确认 → 归档前后版本。</p></details></div><h1>候选工作台综合初评</h1>
+<p>本轮对 <strong>18 个项目完成了文档层面的初评</strong>；用户要求的 20 项完整核查尚未完成，不能断言其他候选都不合格。研究查询词、范围和原始 GitHub 热度前 20 见<a href="./benchmark.html">基准与验收</a>。评分是基于可见资料的人工判断，不能当作独立测试、稳定性、文学质量或安全性的证明；按业务 40、本地与远程协同 30、追踪恢复 20、维护许可 10 分计算，缺证据时保守扣分。总分相同以 GitHub Stars 快照打破同分；Stars 只是热度。功能特性、版本和详细计分依据见下方逐项记录；没有实现证据的自动选模、跨模型交接和故障恢复一律标未验证。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">位次</th>
+<th>项目</th>
+<th>业务/协同/追踪/维护</th>
+<th style="text-align: right;">合计</th>
+<th style="text-align: right;">Stars 快照</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><a href="https://github.com/yuanbw2025/storyforge">StoryForge</a></td>
+<td>38/25/16/8</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">1,086</td>
+<td>只读文档通过；因本机剩余空间不足未安装</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><a href="https://github.com/Xiaoyangy/novel-studio">novel-studio</a></td>
+<td>35/27/18/7</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">174</td>
+<td>本机缺 Go，未启动</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">AI Novel Writing Assistant</a></td>
+<td>37/25/17/7</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">3,688</td>
+<td>默认 Node/pnpm 不符，尝试启动受限</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><a href="https://github.com/yosrikhiari/Versatile">Versatile</a></td>
+<td>35/27/17/7</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">8</td>
+<td>隔离开发服务器返回 HTTP 200；未测模型</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><a href="https://github.com/alfredxw/denova">Denova</a></td>
+<td>36/24/16/9</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">1,088</td>
+<td>文档及作者截图可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><a href="https://github.com/RhythmicWave/NovelForge">NovelForge</a></td>
+<td>36/22/17/7</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">1,303</td>
+<td>文档与作者截图可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><a href="https://github.com/mrigankad/novelos">NovelOS</a></td>
+<td>35/26/14/7</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">68</td>
+<td>文档与作者演示可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><a href="https://github.com/nhsprite/museflow">MuseFlow</a></td>
+<td>34/23/17/8</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">7</td>
+<td>依赖安装受限</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td><a href="https://github.com/Narcooo/inkos">InkOS</a></td>
+<td>36/26/12/7</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">11,730</td>
+<td>文档可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><a href="https://github.com/YILING0013/AI_NovelGenerator">AI_NovelGenerator</a></td>
+<td>36/23/11/8</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">6,630</td>
+<td>演示使用预设响应，非本机实测</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td><a href="https://github.com/Huaji-Wang/novel-engine">novel-engine</a></td>
+<td>34/20/16/6</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">0</td>
+<td>文档可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td><a href="https://github.com/PenglongHuang/chinese-novelist-skill">chinese-novelist-skill</a></td>
+<td>34/18/15/8</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">6,295</td>
+<td>文档及作者截图可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><a href="https://github.com/EthanYoQ/Pagekin">Pagekin</a></td>
+<td>36/20/10/8</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">3,286</td>
+<td>文档及作者演示可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><a href="https://github.com/syrizelink/OpenFic">OpenFic</a></td>
+<td>34/22/9/9</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">1,331*</td>
+<td>文档及作者截图可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><a href="https://github.com/redmaplewww/novel-ai-agent">novel-ai-agent</a></td>
+<td>34/23/13/4</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">6</td>
+<td>文档可见</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td><a href="https://github.com/tpos8/Ai-Novel-Workflow">AI Novel Workflow</a></td>
+<td>34/26/11/3</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">0</td>
+<td>无模型初始化与 smoke test 通过</td>
+</tr>
+<tr>
+<td style="text-align: right;">17</td>
+<td><a href="https://github.com/Chenzhuqier/Novel-Writer-Agent">Novel Writer Agent</a></td>
+<td>34/19/13/7</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">1</td>
+<td>文档可见；预设 demo 不等于模型输出</td>
+</tr>
+<tr>
+<td style="text-align: right;">18</td>
+<td><a href="https://github.com/zenstory-ai/oh-story-claudecode">oh-story</a></td>
+<td>35/14/13/7</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">9,375</td>
+<td>文档及作者示例可见，HEAD 未确认</td>
+</tr>
+<tr>
+<td style="text-align: right;">19</td>
+<td><a href="https://github.com/Cppys/OpenNovel">OpenNovel</a></td>
+<td>34/8/13/7</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">29</td>
+<td>文档可见；主要依赖远端 Claude</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td><a href="https://github.com/huxiuzh-ops/huxiuzhi-novel-agent">胡修志的小说 Agent</a></td>
+<td>30/14/10/7</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">7</td>
+<td>文档可见；模型与协作取决于宿主</td>
+</tr>
+</tbody>
+</table>
+<p>*OpenFic Stars 来自当日原始搜索快照；其他值为 2026-12-13 仓库 API 快照。分数不是统计意义上的精确测量，也不是已验证的产品排名。</p>
+<p>前三名目前只进行了资料或环境检查：StoryForge 因本机可用空间不足未安装；novel-studio 缺 Go 未启动；AI Novel Writing Assistant 的默认工具链不符。第四名 Versatile 曾返回页面但未进行模型调用。<strong>统一样题、本地与远程组合、智能体交接、超时/人工退回后的恢复与去重都还没有在前三名跑通。</strong>不得将这些检查称作端到端成功。</p>
+<hr />
+<h1>原创小说与故事 IP：工作流研究记录</h1>
+<p>检索与核验日期：2026-12-13（中国时间）。统一样题：缺水城市的修表匠林禾拥有祖父的手表，能预告一小时后的雨，每用一次遗失一段记忆。输入为此原创设定；期待产物为约 150 字场景，包含具体选择、明确代价及结尾悬念；评价包括设定一致、三项要素齐全、人工可读。完整小说、读者接受度和商业价值无法靠本次样题证明。</p>
+<p>检索范围：GitHub 仓库公开主页、README、配置和本机克隆。主要搜索词：<code>novel writing agent workflow</code>、<code>AI novel multi agent ollama</code>、<code>中文小说 多智能体 工作流</code>、<code>creative writing local workflow checkpoint</code>。GitHub 仓库搜索 <code>novel writing agent workflow</code> 按 stars 降序的前 20 中，第一位为 ExplosiveCoderflome/AI-Novel-Writing-Assistant（当时 3,688 stars）；仓库搜索接口随后匿名限流。星标衡量热度而非质量。下列是最初完成安装尝试的 3 个项目；综合排名见本页顶部，不代表其他项目不合格，也不是对全网 20 个项目已完成逐项审核。</p>
+<p>评分为研究者根据现有证据做的初筛，单位为分：业务适配满分 40、本地与远程协同 30、运行追踪与恢复 20、维护与许可 10；缺少证据即保守扣分。分数不代表完成了真实混合推理、模型自动调度、错误恢复或质量对照测试。</p>
+<table>
+<thead>
+<tr>
+<th>排名</th>
+<th>项目</th>
+<th>业务 / 协同 / 追踪 / 许可维护</th>
+<th>合计</th>
+<th>最强证据</th>
+<th>本次实测状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="https://github.com/Xiaoyangy/novel-studio">novel-studio</a></td>
+<td>35 / 27 / 18 / 7</td>
+<td>87</td>
+<td>项目文档提供角色模型配置、摘要绑定、阶段检查点和运行看板</td>
+<td>启动受限：缺 Go，未跑 doctor 或模型</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="https://github.com/nhsprite/museflow">MuseFlow</a></td>
+<td>34 / 23 / 17 / 8</td>
+<td>82</td>
+<td>文档可见 OpenAI-compatible 端点、LangGraph checkpoint 和提交日志</td>
+<td>依赖安装受限，未调用模型</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://github.com/tpos8/Ai-Novel-Workflow">AI Novel Workflow</a></td>
+<td>34 / 26 / 11 / 3</td>
+<td>74</td>
+<td>各角色可配置 Ollama 或 DeepSeek，SQLite/JSON、计划和正文审查</td>
+<td>本地初始化和无模型 smoke test 通过，完整创作未验证</td>
+</tr>
+</tbody>
+</table>
+<h2>最初试跑候选 1. novel-studio</h2>
+<ul>
+<li>核验版本：Git HEAD <code>ed04a106f665f456246af3c4414ba62992a2a1d1</code>；<a href="https://github.com/Xiaoyangy/novel-studio/tree/ed04a106f665f456246af3c4414ba62992a2a1d1">项目文档</a>；Apache-2.0。客户端为本机命令行与浏览器看板；推理地点取决于具体 provider。文档称支持 Ollama 与远端 provider 的按角色配置，但本次未实际跨模型交接。作品和状态在本地项目目录；具体发往外部模型的输入取决于 provider 和配置。</li>
+<li>可以借用：把计划、正文、审查和发布绑定内容摘要，再以检查点和提交记录控制恢复。是否真正避免重复执行须做故障注入。</li>
+<li>流程示意（据项目文档重绘）：<code>设定 → 整弧规划 → 角色决策 → 章节合同 → 正文 → 审核 → 已验收正文／退回</code>；<code>中断 → 读取 checkpoint → 恢复</code>。</li>
+<li>最小检查命令（需要 Go 1.25.5+）：</li>
+</ul>
+<pre><code class="language-sh">git clone https://github.com/Xiaoyangy/novel-studio.git
+cd novel-studio
+./scripts/run-local.sh doctor
+</code></pre>
+<p>通过条件：doctor 完成并列出环境状态；它本身不证明写作通过。按项目 README 配本地 Ollama 后，使用 README 的 <code>pipeline --new-novel --prompt</code> 创建上述样题并核对产物及 checkpoint；应先阅读命令和配置，避免误调远端。
+- 本机尝试：<code>go version</code> 返回 <code>command not found: go</code>，所以 doctor 未执行；没有执行收费模型或安装 Go。证据级别：源码/文档可见，环境检查受限。</p>
+<h2>最初试跑候选 2. MuseFlow</h2>
+<ul>
+<li>核验版本：Git HEAD <code>05c81c6a982856b1df3220aab69a39e777da7c7b</code>；<a href="https://github.com/nhsprite/museflow/tree/05c81c6a982856b1df3220aab69a39e777da7c7b">项目文档</a>；MIT。客户端为本地 CLI；推理按配置发生在本机兼容端点或远端 API。文档称 checkpoint、章节和报告写入本地 <code>books/</code>；切换 provider 不自动证明多模型协作。</li>
+<li>可以借用：以 checkpoint 为运行的权威状态，并把实际正文写入的阶段作为提交边界。</li>
+<li>流程示意（据文档重绘）：<code>创意 → 大纲／角色 → Planner → Writer → Critic → 章节提交</code>；<code>中断 → latest checkpoint → continue</code>。</li>
+<li>最小检查命令（要求 Node 版本满足依赖，建议先查项目实际锁文件）：</li>
+</ul>
+<pre><code class="language-sh">git clone https://github.com/nhsprite/museflow.git
+cd museflow
+npm ci --ignore-scripts --no-audit --no-fund
+npm start -- --help
+</code></pre>
+<p>通过条件：帮助文字成功显示；不是模型调用成功。按 README 配置本机 OpenAI-compatible Ollama 端点及本地模型，再用 <code>npm start -- start --idea '&lt;统一样题&gt;' --chapters 1 --genre default --yes</code> 启动，仅在确认参数与当前版本一致、不会连接远程后执行；检查 <code>books/</code> 状态和章节。
+- 本机尝试：Node <code>v22.12.0</code>；首次 <code>npm start -- --help</code> 因缺 <code>tsx</code> 失败；执行 <code>npm ci --ignore-scripts --no-audit --no-fund</code> 时部分依赖要求 Node <code>&gt;=22.13</code>，随后 npm 报 <code>Exit handler never called!</code>，未执行模型。证据级别：源码/文档可见，实测受限。</p>
+<h2>最初试跑候选 3. AI Novel Workflow</h2>
+<ul>
+<li>核验版本：Git HEAD <code>2cd4dcfacd9d154225288d11935706fdd226fecb</code>；<a href="https://github.com/tpos8/Ai-Novel-Workflow/tree/2cd4dcfacd9d154225288d11935706fdd226fecb">项目文档</a>。客户端为本地 CLI；按节点选择本地 Ollama 或 DeepSeek，不能据此断言存在自动模型选择。数据由本机 SQLite 和 JSON/Markdown 档案管理；提交到远端模型的数据取决于配置。未在仓库根目录找到 LICENSE，商业使用需先核实授权。</li>
+<li>可以借用：规划、世界、计划审查、正文、正文审查、分镜与记忆各司其职；<code>critical</code> 才重写且有上限。注意文档还说达到上限后继续保存，因此“保存”不等同“审核通过”。</li>
+<li>流程示意（据文档重绘）：<code>作者设定 → Outline / World → Planner → Plan checker → Writer → Content checker → Storyboard / Memory → SQLite 与档案</code>；<code>critical → 有限次数返工</code>。</li>
+<li>最小无模型检查命令（默认配置中的 DeepSeek 不会因 smoke test 被调用）：</li>
+</ul>
+<pre><code class="language-sh">git clone https://github.com/tpos8/Ai-Novel-Workflow.git
+cd Ai-Novel-Workflow
+python3 -m venv .venv
+.venv/bin/pip install -e .
+cp config.example.yaml config.yaml
+.venv/bin/python main.py --init
+.venv/bin/python main.py --smoke-test
+</code></pre>
+<p>通过条件：初始化目录存在，smoke test 输出配置、SQLite/JSON 与 LangGraph 就绪。真实生成前先把 <code>config.yaml</code> 八个模型节点的 provider 全改为本地 <code>ollama</code>、model 改为 <code>qwen3:4b</code>，同时写入统一样题，再按 README 初始化新数据目录并运行 <code>--daily --chapters 1</code>；检查章节和调用记录。注意默认配置是远程 DeepSeek，不要直接执行默认生产命令。
+- 本机实测：原先运行失败，缺 PyYAML；在工作区虚拟环境安装依赖后初始化成功，<code>--smoke-test</code> 返回“配置、SQLite/JSON 档案和 LangGraph 均已就绪（未调用模型）”。证据级别：无模型冒烟实测通过；样题生成、模型交接及断点恢复均未验证。</p>
+<h2>本地单模型基线与分支验证</h2>
+<p>本机 Ollama 模型 <code>qwen3:4b</code>；调用 <code>/api/generate</code>，统一样题要求约 150 字，设置 <code>num_predict=300</code>、<code>think=false</code>。实测耗时 92.64 秒、输出 300 tokens；结果仅包含任务自我规划而未产生正文，人工修改为 0，按照上述样题标准判失败。原始记录见本地 <code>work/fiction-baseline.json</code>。这不是任何候选项目的工作流测试，不能以此判断项目实际表现。</p>
+<p>三条路径机制示意（均未经故障注入验证）：</p>
+<ol>
+<li>正常：设定 → 规划 → 正文候选 → 审核 → 作者确认 → 保存正文与版本。</li>
+<li>模型超时：保留上一次 checkpoint 与候选文件 → 标记失败和调用 ID → 明确重试该步骤 → 核对结果不重复提交。</li>
+<li>人工退回：保留原稿及其摘要 → 记录退回理由 → 定向重写 → 重新审核新摘要 → 人工确认。</li>
+</ol>
+<p>最值得移植的机制：<strong>正文版本摘要 + 审核记录绑定 + 可恢复的提交边界</strong>。只有版本与审核证据一致并完成作者确认后才更新正式稿。该做法是工程建议，不能保证文学质量或避免一切重复。</p>
+<p>未完成：20 项逐一图解与截图、本地与远程联合调用、真实多 Agent 样题、超时及人工退回故障注入、恢复不重复实测、读者盲评。缺少远程凭证时不得声称远程已测；也不应擅自触发可能收费的请求。</p>
+<p>基线复试：在同一设定上将目标缩至约 100 字并在提示末尾加入 <code>/no_think</code>，仍使用 <code>qwen3:4b</code>、<code>num_predict=300</code>；耗时 30.53 秒，API 返回正文空字符串，人工修改 0，仍未通过样题。其输入与第一次长度要求不同，因此不能作为严格控制变量的性能比较；仅说明这次配置调整未获得正文。原始记录见 <code>work/fiction-baseline-retry.json</code>。</p>
+<hr />
+<h1>小说 IP 工作流：五项一手资料补充比较</h1>
+<p>核查日期 2026-12-13。统一样题：缺水城市里修表匠林禾持有能预告一小时后雨水、每用一次失去一段记忆的手表；目标为约 150 字场景，含具体选择、代价和悬念。长度只作为试跑约束，故事质量须真实读者判断。此处不提供真实作品、不声称跑通过。</p>
+<p>注：本文件所写统一样题供研究方案参考；跨代理汇总最终采用“缺水城市 / 修表匠林禾 / 预报雨与失忆 / 约 150 字场景”，本研究未执行样题。</p>
+<p>本次是<strong>五个候选的文档初评，不是完整 20 项排行</strong>。按用户权重给“已看到的证据支持程度”而非客观产品质量评分：业务适配 0–40（场景创作、状态台账与作者审核）；本地/远程协同 0–30（同时有两类模型配置、角色级分配的清晰证据）；追踪/恢复 0–20（可见任务日志、产物版本/检查点及失败恢复）；维护/许可 0–10（活动迹象、清晰许可证与限制）。缺少证据保守扣分，不等于功能不存在；README 自述未核验，分值有主观性，不能得出可靠实测名次。实际稳定性、安全、成本、跨模型协同与恢复均尚未试跑。排名用于确定验证优先顺序，不用 stars 代替质量。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">文档初评顺序</th>
+<th>仓库</th>
+<th style="text-align: right;">业务 /40</th>
+<th style="text-align: right;">模型协同 /30</th>
+<th style="text-align: right;">追踪恢复 /20</th>
+<th style="text-align: right;">维护许可 /10</th>
+<th style="text-align: right;">总分</th>
+<th>主要依据和扣分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><a href="https://github.com/yosrikhiari/Versatile">Versatile</a></td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>场景/故事圣经；按角色分模型，Ollama 与云端；项目称检查点和 AgentOps；实际断点和云端保密未测；MIT、项目活跃迹象不代表持续维护</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant">AI Novel Writing Assistant</a></td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>专门的中文小说状态、按阶段确认；按规划/正文/审阅配置模型；运行记录、恢复有文档，真实失败测试缺失；AGPL 与 NOTICE 需逐条审阅</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><a href="https://github.com/mrigankad/NovelOS">NovelOS</a></td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>角色协作、证据引用、人工交接和快照；本地/云端按角色配置；超时后不会重复调用待核；AGPL</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><a href="https://github.com/Narcooo/inkos">InkOS</a></td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>故事、审稿、分模型路由；确认卡与产物文件可见；断点恢复及恰好一次执行证据不足；AGPL</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><a href="https://github.com/zenstory-ai/oh-story-claudecode">oh-story-claudecode</a></td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"><strong>69</strong></td>
+<td>中文创作和伏笔状态契合；复用宿主 agent 模型，独立本地+云端自动协同尚无证据；章节状态卡和提交可见，模型超时恢复待测；MIT</td>
+</tr>
+</tbody>
+</table>
+<p>同分按追踪恢复证据、再按实际需求中本地+云端协同考虑；暂不以 Star 数做价值证明。所列许可为 GitHub 页面显示，二次使用仍应逐项检查 LICENSE、NOTICE 和依赖。</p>
+<h2>1. Versatile</h2>
+<ul>
+<li><strong>固定一手资料</strong>：<a href="https://github.com/yosrikhiari/Versatile/blob/409bdc91b6ce86441f280181bafe7175c1b3aad5/README.md">README @409bdc91b6ce</a>，该 SHA 为当次远端 HEAD。README 图片 <a href="https://github.com/yosrikhiari/Versatile/blob/409bdc91b6ce86441f280181bafe7175c1b3aad5/docs/img/agents-panel.png">Agents 面板</a>，可看项目给出的角色与任务面板，非本机截图。</li>
+<li><strong>客户端／推理／交接／存储</strong>：本机浏览器运行 Vue 前端；默认 Ollama 本地，亦支持云端供应商（项目称须显式同意）；项目称 Director、Writer、Critic、Editor 以 LangGraph 编排并可各选模型、设备；Dexie/IndexedDB 保存本地内容，另有可选 .NET 服务端。已给出按步骤 checkpoint 的说明，断线恢复和不重复执行仍待现场验证。</li>
+<li><strong>评分原因</strong>：35 = 编辑、场景生成与状态管理；27 = 本地/远端和按功能模型；17 = AgentOps、快照及 checkpoint 文档；7 = MIT 和仓库活动证据，维护承诺未知。</li>
+<li><strong>证据状态</strong>：源码/文档及作者界面图可见；无本机模型执行或异常测试。</li>
+</ul>
+<p>机制示意（按一手 README 重绘）：<code>本机编辑器 → 故事圣经 → Director 计划 → Writer 正文 → Critic 审查 → Editor 决策 → 检查点/IndexedDB</code>。云端模型为可选路径，实际发送内容应检查配置。</p>
+<p><strong>可复制启动（未执行）</strong>：Node 22.22+；本地推理另需 Ollama 和模型，远程推理需自己的凭证。</p>
+<pre><code class="language-sh">git clone https://github.com/yosrikhiari/Versatile.git
+cd Versatile
+git checkout 409bdc91b6ce86441f280181bafe7175c1b3aad5
+npm install
+npm run dev
+</code></pre>
+<p>打开 <code>http://localhost:5173</code>。先以统一样题建项目，按 Settings → AI 选择可用模型；期望看见编辑器和 Agents 面板，再人工检查正文及台账。打开页面只验证启动，不证明生成、切模、恢复、质量或成本。</p>
+<h2>2. AI Novel Writing Assistant / Biz Novel Studio</h2>
+<ul>
+<li><strong>固定一手资料</strong>：<a href="https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/blob/2b21d49ca8500277e6ae4f8011546562988f9740/README.md">README @2b21d49ca850</a>；该 SHA 当次为远端 HEAD。作者提供<a href="https://explosivecoderflome.github.io/AI-Novel-Writing-Assistant/">交互架构图</a>；入口及图是否与固定 SHA 严格一致未确认。</li>
+<li><strong>客户端／推理／交接／存储</strong>：桌面版或本机 Web（开发模式前端 5173、服务端 3000）；模型按系统设置指向供应商，规划、正文、审阅等可分别配置；导演 V1/V2 有各自运行和恢复逻辑、可选阶段确认；默认本机 SQLite，也可配置 PostgreSQL，桌面与源码版路径不一样。远端推理是否可与本地模型混用取决于端点兼容和实测。</li>
+<li><strong>评分原因</strong>：37 = 中文小说创作、人物伏笔和作者阶段确认匹配；25 = 文档支持分任务模型配置但混合环境待测；17 = 运行记录、暂停与恢复文档较明确；7 = AGPL-3.0-only、附 NOTICE，仓库活跃但未来维护未知。</li>
+<li><strong>证据状态</strong>：源码/文档可见；未安装、未运行模型或人为中断。</li>
+</ul>
+<p>机制示意：<code>故事方向 → 人工选择 → 导演规划 → 章节草稿 → 审查/修文 → 阶段确认 → SQLite 保存 → 下一章；错误 → 暂停 → 查看运行记录并处理</code>。</p>
+<p><strong>可复制启动（未执行）</strong>：Node 24、pnpm 10.6+；需自行配置模型。</p>
+<pre><code class="language-sh">git clone https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant.git
+cd AI-Novel-Writing-Assistant
+git checkout 2b21d49ca8500277e6ae4f8011546562988f9740
+pnpm install
+cp server/.env.example server/.env
+pnpm dev
+</code></pre>
+<p>打开 <code>http://localhost:5173</code>；按 README 配置 RAG 关闭及模型，用统一样题试写并检查阶段确认、运行记录。服务能够打开不等于混合模型或中断恢复通过。安装和推理可能产生下载和服务商费用。</p>
+<h2>3. NovelOS</h2>
+<ul>
+<li><strong>固定一手资料</strong>：<a href="https://github.com/mrigankad/novelos/blob/604f800e3705aed99de55519b627c51a170bb5ce/README.md">README @604f800e3705</a>，当次远端 HEAD。<a href="https://github.com/mrigankad/novelos/blob/604f800e3705aed99de55519b627c51a170bb5ce/docs/assets/gifs/04-writers-room-handoff.gif">作者交接演示</a> 为项目材料，并非本机截图。</li>
+<li><strong>客户端／推理／交接／存储</strong>：Python 启动后使用浏览器；README 列 Ollama、本地及云端供应商或已有 agent 登录；Architect、Scribe、Editor、Guardian 等角色可分模型，作者可以批准交接；书籍保存在本机，默认数据为 <code>./data</code> SQLite，亦可配置 Postgres。选用云端模型时会向供应商发送需要的文本，范围和保留策略需查实际服务。</li>
+<li><strong>评分原因</strong>：35 = 段落规划、正文与有引用的一致性审查；26 = 角色模型和本地/云配置描述；14 = 审批、快照有证据，超时恢复/防重复待测；7 = AGPL，维护质量未知。</li>
+<li><strong>证据状态</strong>：项目 README 和作者动图；本机未运行。</li>
+</ul>
+<p>机制示意：<code>作者简报 → Architect 场景节拍 → Scribe 正文 → Guardian 引用冲突证据 → 作者判断 → 快照 / 角色记忆</code>；作者可批准智能体交接。</p>
+<p><strong>可复制启动（未执行）</strong>：需 Python 及虚拟环境；本地 Ollama 或远程模型需单独配置。</p>
+<pre><code class="language-sh">git clone https://github.com/mrigankad/novelos.git
+cd novelos
+git checkout 604f800e3705aed99de55519b627c51a170bb5ce
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m novel_os
+</code></pre>
+<p>在启动日志给出的浏览器地址创建统一样题并查看 Guardian 的引用证据、批准一次 handoff 与版本快照。打开页面不足以证明各项流程有效。</p>
+<h2>4. InkOS</h2>
+<ul>
+<li><strong>固定一手资料</strong>：<a href="https://github.com/Narcooo/inkos/blob/9a46f831a14d9b1e18dfa88ad578b26a6f395241/README.md">README @9a46f831a14d</a>，当次远端 HEAD。</li>
+<li><strong>客户端／推理／交接／存储</strong>：本地 Studio、CLI 和 TUI 共用执行面；README 服务表含 Ollama 与远端，支持 writer/auditor 指定模型；Harness 编排规划、上下文、写作和审稿；重动作先确认，书稿落项目文件，Studio 凭证在项目 <code>.inkos/secrets.json</code>。角色指定模型是一种预设路由，不足以证明它能动态选择最佳模型。恢复能力及传输边界未单独验证。</li>
+<li><strong>评分原因</strong>：36 = 小说、审稿、导出；26 = 明示模型/角色配置；12 = 确认卡、日志及文件但故障恢复证据不足；7 = AGPL 与活跃迹象，持续维护不确定。</li>
+<li><strong>证据状态</strong>：固定 README 可见，未装软件及调用。</li>
+</ul>
+<p>机制示意：<code>Studio/CLI 接收简报 → 确认重动作 → Harness 规划 → Writer → Auditor → 人工审稿 → 持久文件/导出</code>。</p>
+<p><strong>可复制帮助检查（未执行）</strong>：README 的 npm 包安装方式如下；此命令安装的是发布包的当前版本，<strong>不保证对应上面的仓库 SHA</strong>；Node 22.16+。如需严格固定，应根据项目源码构建文档另行核对。</p>
+<pre><code class="language-sh">npm i -g @actalk/inkos
+inkos --help
+inkos doctor
+</code></pre>
+<p><code>doctor</code> 会尝试模型 API 连接，可能访问已配置的远程服务。帮助/诊断只能检查入口，不代表统一样题生成成功；建议在隔离环境执行。试跑时输入统一样题，人工核对正文与台账、实际模型及文件路径。</p>
+<h2>5. oh-story-claudecode</h2>
+<ul>
+<li><strong>一手资料</strong>：<a href="https://github.com/zenstory-ai/oh-story-claudecode">README</a>；2026-12-13 查阅时仓库 HEAD 请求返回 429，固定版本<strong>未知</strong>。README 的示例声明使用 v0.13.1，但不能把该示例版本当成本次安装版本。</li>
+<li><strong>客户端／推理／交接／存储</strong>：安装到 Codex、Claude Code 等宿主 agent，复用宿主模型；项目文档称各角色分工与读写守卫，是否为真正独立子代理取决于宿主能力；设定、章节与 <code>_tracking-state.json</code> 存工作区。并未证明这套 skill 可在同一运行中自动协调本地与远程模型。</li>
+<li><strong>评分原因</strong>：35 = 中文故事设定、伏笔与角色状态直接契合；14 = 取决于宿主，双模型跨环境未证；13 = 状态提交及章节检查例子，超时恢复未知；7 = MIT，维护持续性未知。</li>
+<li><strong>证据状态</strong>：项目 README 和作者运行示例可见，非本机实测。</li>
+</ul>
+<p>机制示意：<code>作者设定 → 角色/世界/大纲 → 写手章节 → 一致性检查 → 作者审核 → 提交状态 → 伏笔和双时间线更新</code>。</p>
+<p><strong>可复制安装（未执行）</strong>：Node 18+ 和兼容的 agent；去掉全局参数，优先在专用测试目录安装。</p>
+<pre><code class="language-sh">mkdir -p story-skill-test
+cd story-skill-test
+npx skills add zenstory-ai/oh-story-claudecode -y
+</code></pre>
+<p>之后在 Codex 新会话按 README 调用 <code>$story-setup</code>，核对生成的项目文件，再用统一样题试写。安装依赖外部源且版本不固定；运行前审阅仓库和依赖。<code>npx</code> 成功仅代表安装流程，并不证明模型、handoff、恢复或文本质量通过。</p>
+<h2>共通异常复现与实际证据清单</h2>
+<p>在隔离测试目录准备同一份样题；先记录单模型基线模型名、时间、输入输出与人工修改，再记录本地模型与远程服务各一轮及费用。手动阻断其中一个模型或模拟超时，保存重启前后产物和请求日志，确认是否恢复以及是否重复执行；另以人工拒稿验证旧稿是否保留。若无本地模型、凭证、测试环境或成本上限，标为<strong>未验证</strong>，不推断成功。高价值可移植机制为“有版本的故事状态 + 引用原文的冲突提示 + 人工确认后提交”，但是否能在用户工作台上实现仍需具体实现及试跑。</p>
+<h2>补充筛查：与主题相关，但不作为上述工作台候选排名</h2>
+<h3>NovelToGame：改编下游工具</h3>
+<p><a href="https://github.com/zenstory-ai/novel-to-game/blob/89731b2efaa041596df281c37236560a498bb897/README.md">固定版 README @89731b2efaa0</a>。项目含 5 个 Agent 技能，运行于 Codex、Claude Code 等宿主，借用其模型；工作文件包括带出处的 <code>SOURCE_BIBLE</code>、概念和设计文件、<code>qa/playtest-report.md</code>、<code>qa/verification.json</code>。独立会话的自动盲玩不等于真实玩家盲测，项目不证明本地/远程模型调度、审稿退回或超时恢复。</p>
+<p>机制示意：<code>已获权小说 → 逐条标出处的原著设定 → 多方向玩法比选 → 策划与构建 → 独立会话盲玩 → QA 记录</code>。可借鉴“原著事实与新增设定分开”；项目 README 自带<a href="https://github.com/zenstory-ai/novel-to-game/tree/89731b2efaa041596df281c37236560a498bb897/examples/journey-to-the-west">作者界面截图及试玩入口</a>，未由本次独立试玩。因统一样题是小说章节而非游戏，且它不是模型管理工作台，不硬纳入同分排序。项目 MIT，具体素材权利需另审。</p>
+<p>安装入口（<strong>未执行</strong>；宿主 Codex 已安装、Node/npx 可用；去掉 <code>-g</code> 为当前目录）：</p>
+<pre><code class="language-sh">npx skills add zenstory-ai/novel-to-game -y -a codex -s '*'
+</code></pre>
+<p>再于 Codex 使用 <code>$novel-to-game</code>，输入拥有改编权的短篇并指定平台；预期产出有带出处的原著档案、方案比较、可运行程序和测试记录。<code>npx</code> 命令安装的是当前版本，不能保证等于所列固定 SHA；真实游戏是否完成及体验如何仍须验收。</p>
+<h3>AI-Writer：旧版单模型生成器</h3>
+<p><a href="https://github.com/BlinkDL/AI-Writer/blob/d7e23c7ffb42fdde3fd14c88abb4d865544d88a4/README.md">固定版 README @d7e23c7ffb42</a>，该 SHA 为当次远端 HEAD。作者明确提示旧模型与安装说明过时，Python 版本要求 3.8，Mac 文档写 CPU，模型需另行下载并配置；手动切换玄幻/言情，无法据此声称本地和远端混合、智能体交接或恢复。<a href="https://github.com/BlinkDL/AI-Writer/blob/d7e23c7ffb42fdde3fd14c88abb4d865544d88a4/server.jpg">作者界面图片</a>。</p>
+<p>机制示意：<code>用户开头 → 本地 RWKV 模型续写 → 人工查看与保存（保存方式待核验）</code>。它是早期生成器，未证明用户要求的工作台核心能力，排除出工作台候选而不凑数。仓库 Apache-2.0 不自动覆盖模型权重、训练材料或生成结果的权利。</p>
+<p>文档中的启动入口是 <code>python run.py</code> 或 <code>python server.py</code>；<strong>未执行，也不能直接将它当作可复制完整安装指令</strong>。须先按项目安装指定 Python/PyTorch、取得模型并检查许可和兼容性；统一样题只会验证单模型基线，不能证明状态交接或恢复。</p>
+<h2>2026-12-13 本机最低限环境检查</h2>
+<ul>
+<li>已在隔离目录克隆 Versatile，<code>git rev-parse HEAD</code> 为 <code>409bdc91b6ce86441f280181bafe7175c1b3aad5</code>；当前默认 Node <code>v22.12.0</code>，低于项目 package.json 的 <code>&gt;=22.22</code>。未装依赖直接执行 <code>npm run dev</code> 返回 <code>sh: vite: command not found</code>。这只能证明缺依赖，不能独立证明升级 Node 后能启动。后续发现 Homebrew Node <code>v25.9.0</code>，在该独立仓库以 <code>npm install --ignore-scripts --no-audit --no-fund</code> 装入 635 个包；npm 报告部分依赖不支持 Node 25 的 EBADENGINE 警告。随后 <code>npm run dev -- --host 127.0.0.1 --port 5188</code> 显示 Vite ready，本机 HTTP HEAD 返回 200；出现 PostCSS 配置警告。检查后停止服务。这里仅确认开发服务器返回 HTML，未用浏览器检查应用页面或验证模型工作。</li>
+<li>已在隔离目录克隆 AI Novel Writing Assistant，<code>git rev-parse HEAD</code> 为 <code>2b21d49ca8500277e6ae4f8011546562988f9740</code>；本机默认 Node <code>v22.12.0</code>、pnpm <code>9.15.9</code>，其 package.json 要求 Node <code>^24.0.0</code> 和 pnpm <code>&gt;=10.6.0</code>；未装依赖直接执行 <code>pnpm dev</code> 返回 <code>ERR_PNPM_UNSUPPORTED_ENGINE</code> 并列明两项不符。没有修改全局环境，也没有启动。</li>
+<li>Ollama 命令可用；列出本地 <code>qwen3:4b</code> 等模型，但未见 Versatile README 默认 <code>qwen3:8b</code>。未调用任何模型、未接远程服务、未产生模型调用费用。实际生成、角色交接、超时恢复与避免重复仍均未验证。</li>
+</ul>
+<hr />
+<h1>原创小说工作流补充核查（5 项）</h1>
+<p>2026-12-13 核查仓库 HEAD 与 README。下列均为<strong>文档可见，未运行项目或模型</strong>，流程图根据 README 重绘。分值分别为：业务适配 40、本地与远程协同 30、追踪与恢复 20、维护与许可 10；属于依据目前文档作出的保守人工评估，不表示实测或商业质量。共同样题：缺水城市的修表匠林禾持有能预报一小时后降雨、每使用一次就遗失一段记忆的手表；希望产出有选择、代价、悬念的原创短场景。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th style="text-align: right;">业务/协同/追踪/维护许可</th>
+<th style="text-align: right;">总分</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>novel-engine</td>
+<td style="text-align: right;">34/20/16/6</td>
+<td style="text-align: right;">76</td>
+<td>长篇循环、人工确认和后台恢复明确；按角色多模型配置仅列为示例，实际能力未测</td>
+</tr>
+<tr>
+<td>小说AI novel-ai-agent</td>
+<td style="text-align: right;">34/23/13/4</td>
+<td style="text-align: right;">74</td>
+<td>覆盖长篇环节，文档列本地与远程后端、版本和备份；未找到许可说明</td>
+</tr>
+<tr>
+<td>Novel Writer Agent</td>
+<td style="text-align: right;">34/19/13/7</td>
+<td style="text-align: right;">73</td>
+<td>独立短篇、审查和世界账本；兼容本机端点未单列证实，回滚不等于中断续跑</td>
+</tr>
+<tr>
+<td>OpenNovel</td>
+<td style="text-align: right;">34/8/13/7</td>
+<td style="text-align: right;">62</td>
+<td>多角色、重试和记忆清晰；README 指向 Claude 云端，本地推理未见支持</td>
+</tr>
+<tr>
+<td>胡修志的小说 Agent</td>
+<td style="text-align: right;">30/14/10/7</td>
+<td style="text-align: right;">61</td>
+<td>角色协议、索引和人工升级清晰；多代理运行及具体模型由宿主负责</td>
+</tr>
+</tbody>
+</table>
+<h2>novel-engine</h2>
+<ul>
+<li><a href="https://github.com/Huaji-Wang/novel-engine/blob/392d567021bf6d06f59845f86ee81326c2b0b4ff/README.md">README 固定版本</a>；HEAD <code>392d567021bf6d06f59845f86ee81326c2b0b4ff</code>；AGPL-3.0，仓库还标示第三方 Apache-2.0 内容。源码使用和公开部署前应查看许可。</li>
+<li>评分理由：34/40：设定、蓝图、连载、审批与状态均贴合；20/30：OpenAI 兼容服务，但 README 中分角色不同模型是未来示意，并未证明本地与云端同时运行；16/20：后台任务、重新使用已完成步骤和故事状态有文档说明，幂等性未测；6/10：声明实验阶段、许可明确，未独立评估维护质量。</li>
+<li>客户端：本机浏览器/服务；推理：配置的 OpenAI-compatible 服务，具体地点由地址决定；交接：共创→蓝图/细纲→写作→人工批准→更新状态；存储：文档说本地持久化故事状态，未核实具体文件/数据库位置。</li>
+<li>机制示意：<code>作者共创 → 蓝图 → 细纲 → 草稿 → 人工确认 → 角色/世界/伏笔状态 → 下章</code>；<code>后台失败 → 复用已完成步骤（未实测）</code>。</li>
+<li>检查命令（在已安装依赖并配置兼容模型的仓库根目录）：<code>python run.py</code>；打开 <code>http://127.0.0.1:8000</code>，能显示工作台即启动通过；输入统一样题、确认创作指令并生成草稿才是后续模型验证。未启用任何远端调用时，仅检查界面。</li>
+</ul>
+<h2>小说AI novel-ai-agent</h2>
+<ul>
+<li><a href="https://github.com/redmaplewww/novel-ai-agent/blob/bfe77471dee55a9f3a90503aab80b6fb7f13bc05/README.md">README 固定版本</a>；HEAD <code>bfe77471dee55a9f3a90503aab80b6fb7f13bc05</code>；README 未见许可声明，待核实。</li>
+<li>评分理由：34/40：世界、纲要、章节、审校和节奏分析齐全；23/30：明确列出 Ollama 和 OpenAI-compatible 云后端，但未证实任务级自动路由；13/20：文档列章节版本、回滚、备份和 Token 计数，断电后任务级续跑未证实；4/10：公开许可未确认，维护可靠性未知。</li>
+<li>客户端：CLI、Gradio Web 或可选飞书 Bot；推理：按配置本机 Ollama 或远端 API，语义检索另列硅基流动；交接：NovelAgent 总管按设置、生成、审校、追踪的工作流调用功能模块，不能推断并发多模型；存储：项目文档列 JSON、章节和 zip 备份目录。</li>
+<li>机制示意：<code>设定 / 世界 → 大纲 → 章节 → 连续性审校 → 状态更新 → zip 快照 / 成本统计</code>。</li>
+<li>检查命令（先安装依赖、配置 <code>config.yaml</code>；仅用文档提供的离线测试）：<code>python tests/test_offline.py</code>；期望离线数据流检查完成。要跑统一样题，在确认设置为本地 Ollama 后用 <code>python cli.py new demo --title "雨表" --genre 科幻 --synopsis "缺水城市，修表匠用预报雨的手表会失去记忆" --init --chapters 1</code>，检查生成的项目文件；模型生成和时长未实测。</li>
+</ul>
+<h2>Novel Writer Agent</h2>
+<ul>
+<li><a href="https://github.com/Chenzhuqier/Novel-Writer-Agent/blob/34599e9f5a476018565d8202092c7ed8cf29db42/README.md">README 固定版本</a>；HEAD <code>34599e9f5a476018565d8202092c7ed8cf29db42</code>；README 声明 MIT。</li>
+<li>评分理由：34/40：包含独立短篇流水线和长篇角色状态；19/30：API 配置支持 OpenAI-compatible，且无 key 提供固定 demo，未实测本地/远端；13/20：SSE 日志、故事快照、回滚和人工审计清单均有说明，但故障续跑未证明；7/10：README 载明 MIT 和版本，仓库质量与维护未测。</li>
+<li>客户端：本机 Flask Web 页面；推理：配置 API 时由服务端调用对应模型；无 key 是预设 demo 而非 AI 推理。本机兼容服务是否可用需实际配置测试。交接：短篇构思→成文→润色→审查→预检；存储：<code>data/</code> 下各 JSON 和导出文本。</li>
+<li>机制示意：<code>短篇创意 → 框架 JSON → 初稿 → 润色 → 审查 → 预检 → 人工决定</code>。</li>
+<li>检查命令（先在隔离环境安装 <code>requirements.txt</code>）：<code>python app.py</code>；打开 <code>http://localhost:5000</code> 检查页面。未配置 key 时只能看预设 demo，不能将其当作统一样题的真实推理结果。</li>
+</ul>
+<h2>OpenNovel</h2>
+<ul>
+<li><a href="https://github.com/Cppys/OpenNovel/blob/38fdf4e2762987485c956febf4c1d96afd9688e3/README.md">README 固定版本</a>；HEAD <code>38fdf4e2762987485c956febf4c1d96afd9688e3</code>；README 声明 MIT。</li>
+<li>评分理由：34/40：多角色负责策划、正文、编辑、审查与记忆；8/30：明确依赖 Claude Code 认证，未见本机模型支持；13/20：LangGraph 路由、重试、SQLite 和向量记忆有文档说明，断点恢复效果未知；7/10：MIT 与测试说明可见，维护质量未实测。</li>
+<li>客户端：本地 CLI/TUI；推理：Claude/Anthropic，认证由 Claude Code 处理；交接：Planner → Writer → Editor → Reviewer → Memory，失败按文档有限重写；存储：SQLite 及 ChromaDB。发布到外部平台是独立操作，检查时不执行。</li>
+<li>机制示意：<code>设定 → Planner → Writer → Editor → Reviewer → Memory → SQLite / ChromaDB</code>。</li>
+<li>检查命令（先按 README 建 venv，<code>pip install -e .</code>）：<code>opennovel --help</code>；成功显示 CLI 帮助即通过启动检查。真实写作需完成 Claude 认证，并可能产生费用；不要运行发布命令。</li>
+</ul>
+<h2>胡修志的小说 Agent</h2>
+<ul>
+<li><a href="https://github.com/huxiuzh-ops/huxiuzhi-novel-agent/blob/7bc5fa518125e727e7fe86f4b69b3f33461c9d36/README.md">README 固定版本</a>；HEAD <code>7bc5fa518125e727e7fe86f4b69b3f33461c9d36</code>；README 声明 MIT。</li>
+<li>评分理由：30/40：覆盖长篇规划、正文、审校与伏笔，但更偏提示协议和索引；14/30：支持多种宿主入口，本机与远端模型能力由宿主决定；10/20：状态脚本、决策索引、人工升级有设计说明，断点安全恢复未实测；7/10：MIT 标示、结构与入口说明可见，实际维护未知。</li>
+<li>客户端：宿主智能体环境或本机 Web 看板；推理：取决于使用的宿主和其模型；交接：Supervisor→Planner→Writer→Editor→Supervisor，重大问题交人；存储：<code>index/</code> 中 JSON/JSONL 结构化索引与项目目录。</li>
+<li>机制示意：<code>Supervisor → Planner → Writer → Editor →（通过→更新索引 / 轻微问题→修订 / 重大问题→作者）</code>。</li>
+<li>检查命令（仓库根目录、已安装 Node）：<code>node server.js</code>，访问 <code>http://localhost:8765</code>；看到看板只证明页面启动，不证明宿主自动进行多模型编排。进一步需按文档安装到宿主、输入统一样题并检查生成和人工节点。</li>
+</ul>
+<p>五项均未完成付费远端调用、同样题创作质量对照、超时/退回故障注入；请勿把仓库 README 宣称转写成实测结论。</p>
+<hr />
+<h1>补充候选 C：五个小说工作台或写作技能</h1>
+<p>核验时间：2026-12-13（北京时间）。统一样题：缺水城市里修表匠林禾持有能预告一小时后雨水、每用一次失去一段记忆的手表；目标为约 150 字场景，含具体选择、代价和悬念。以下只读了固定提交版本的官方 README 与仓库元数据；未安装、未调用模型、未测断点、去重、延迟或费用。“官方演示可见”指项目方发布的截图或录屏，不能证明本次实际运行或输出质量。评分是基于可见证据的适配判断，未知不计满分；Stars 不是质量或可靠性证明。</p>
+<p>评分口径：业务适配 0–40（故事任务、连续性和人工审核）；本地与远程协同 0–30（客户端与模型部署、任务级选择和协作证据）；运行追踪与恢复 0–20（可见状态、历史、失败恢复）；维护与许可 0–10（近期提交、许可证可识别）。维护日期仅反映仓库提交，不代表维护质量或安全性。不同协议及可选商业条款实际适用情况须查原文。</p>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th style="text-align: right;">业务 /40</th>
+<th style="text-align: right;">本地与远程 /30</th>
+<th style="text-align: right;">追踪与恢复 /20</th>
+<th style="text-align: right;">维护许可 /10</th>
+<th style="text-align: right;">总分</th>
+<th>评分依据与缺口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NovelForge</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">82</td>
+<td>结构化卡片、人工确认、工作流；多模型由配置与代码工作流承接，自动路由未证；节点恢复为 Beta，README 标明存在边界问题；AGPL 与作者附加商业许可说明需要核对。</td>
+</tr>
+<tr>
+<td>AI_NovelGenerator</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">78</td>
+<td>从设定到正文并带人工保存，节点可选模型；文档警告刷新或重启不保证恢复，MongoDB 副本集提高部署门槛；AGPL。</td>
+</tr>
+<tr>
+<td>chinese-novelist-skill</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">75</td>
+<td>支持大纲、章节、校验，本地文档记忆及书房，恢复和多智能体是项目声明；模型运行和选路取决于宿主，故不假设已接通本地与远程。</td>
+</tr>
+<tr>
+<td>Pagekin</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">74</td>
+<td>面向长篇写作、逐段审稿和人物状态，支持云端与 Ollama；未看到可靠的多智能体交接或超时去重证明；GPL。</td>
+</tr>
+<tr>
+<td>OpenFic</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">74</td>
+<td>写作编辑器、定制 Agent、本地数据及模型接口适合任务；README 未提供任务级自动路由、失败恢复和去重的充分证明；Apache-2.0。</td>
+</tr>
+</tbody>
+</table>
+<h2>1. NovelForge：卡片、工作流进度与恢复</h2>
+<ul>
+<li>仓库：<a href="https://github.com/RhythmicWave/NovelForge">RhythmicWave/NovelForge</a>；固定快照：<a href="https://github.com/RhythmicWave/NovelForge/blob/a485814411546b3980df0a1696a0fb6a043d56ce/README.md">a485814411546b3980df0a1696a0fb6a043d56ce 的 README</a>，README 更新日志列 v0.9.8。仓库主许可证 AGPL-3.0，README 对服务型商用另列作者商业许可要求，适用范围须独立核对。</li>
+<li><strong>证据等级：源码或文档可见；项目截图可见；本次未实测。</strong> README 说明 schema 卡片、人工预览确认、代码式工作流、节点状态和中断恢复 Beta，部分恢复边界有已知问题；不应将其当作可靠的幂等恢复保证。截图：<a href="https://github.com/RhythmicWave/NovelForge/blob/a485814411546b3980df0a1696a0fb6a043d56ce/docImgs/README/image-25.png">工作流状态栏</a>。</li>
+<li><strong>客户端</strong>：Electron/Vue 桌面前端或 Web，FastAPI 后端；<strong>推理</strong>：配置模型供应商与 Base URL，具体本地服务兼容、调用链待测；<strong>交接</strong>：代码式工作流按步骤处理和输出卡片，工作流 Agent 可协助编写工作流；不等于默认多个模型自主协作。<strong>存储</strong>：README 称核心数据多在 <code>backend/novelforge.db</code>（SQLite），知识图谱可配置 Neo4j；持久化运行记录受设置与保留策略约束。</li>
+<li><strong>可借鉴</strong>：节点级进度 + 审核草稿确认 + 显式保存运行记录；记录每个节点输入和产物后再测试重试是否重复产生卡片。</li>
+</ul>
+<p>机制示意（按 README 重绘，不表示实测）：</p>
+<p><code>样题 → 项目初始化 → 人物/大纲卡片 → 代码工作流 → 审核草稿 → 人工确认保存</code></p>
+<p><code>└→ 节点状态/记录 → 暂停或恢复（Beta）</code></p>
+<p><strong>可复制检查命令</strong>（只读固定 README；需要 <code>gh</code> 与 <code>rg</code>；通过条件：列出节点进度、暂停/恢复、运行记录）：</p>
+<pre><code class="language-sh">gh api 'repos/RhythmicWave/NovelForge/contents/README.md?ref=a485814411546b3980df0a1696a0fb6a043d56ce' --jq .content | base64 -D | rg -n '节点级进度|暂停/恢复|运行记录'
+</code></pre>
+<p><strong>人工复现下一步</strong>：按固定 README 的运行指南安装，配置模型，输入统一样题，创建项目并运行章节/审核流程；切换页面查看当前节点，模拟中断后记录已写卡片和再次执行的变化。未做此测试，断点与不重复写入均未验证。</p>
+<h2>2. AI_NovelGenerator：工作流节点与显式保存</h2>
+<ul>
+<li>仓库：<a href="https://github.com/YILING0013/AI_NovelGenerator">YILING0013/AI_NovelGenerator</a>；<a href="https://github.com/YILING0013/AI_NovelGenerator/blob/3f1ce0f0028f35b29dafbfac6c9ea0646c153f2d/README.md">固定 README，3f1ce0f0028f35b29dafbfac6c9ea0646c153f2d</a>；AGPL-3.0。</li>
+<li><strong>证据等级：官方演示可见；本次未实测。</strong> 官方录屏展示从创意、大纲到首章保存，但 README 明确使用预设模型响应，不能据此证明模型生成质量。工作流截图：<a href="https://github.com/YILING0013/AI_NovelGenerator/blob/3f1ce0f0028f35b29dafbfac6c9ea0646c153f2d/.github/assets/readme/workflow.png">workflow.png</a>。</li>
+<li><strong>客户端</strong>：本机浏览器/桌面启动器，后端本机服务；<strong>推理</strong>：用户配置供应商、端点与模型，单节点可指定模型；远端或本地取决于端点兼容，未测试自动选模。<strong>交接</strong>：画布中节点连接传递输入/输出；不能仅凭节点推断多 Agent。<strong>存储</strong>：小说、章节与记录在配置的 MongoDB；用户配置与工作流保存在 <code>user_data</code>；未保存正文草稿在浏览器本地存储。README 要求 MongoDB 副本集，配置包含密钥应妥善保管；必要上下文会发给所配置的模型服务。</li>
+<li><strong>可借鉴</strong>：小说进度面板、每节点可选模型和生成结果审核后保存。关键限制：官方明确写刷新或重启后无法保证生成恢复，重试可能产生额外费用。</li>
+</ul>
+<p>机制示意：</p>
+<p><code>创意 → 角色/世界 → 分卷/场景 → 节点模型生成 → 预览/编辑 → 人工保存 MongoDB</code></p>
+<p><code>└→ 中断：原进程恢复有限；重试可能再次计费</code></p>
+<p><strong>可复制检查命令</strong>（只读文档；通过条件：显示 MongoDB 副本集要求和恢复限制）：</p>
+<pre><code class="language-sh">gh api 'repos/YILING0013/AI_NovelGenerator/contents/README.md?ref=3f1ce0f0028f35b29dafbfac6c9ea0646c153f2d' --jq .content | base64 -D | rg -n 'Generation recovery|replica set'
+</code></pre>
+<p><strong>人工复现下一步</strong>：按 README 的 macOS/Linux 命令准备虚拟环境、前端和独立 MongoDB 副本集；配置模型并输入统一样题。保存候选再刷新，核对数据库和浏览器草稿；恢复和重复计费未实测。勿对已有数据库直接执行初始化或删卷。</p>
+<h2>3. chinese-novelist-skill：问答、章节文件与书房</h2>
+<ul>
+<li>仓库：<a href="https://github.com/PenglongHuang/chinese-novelist-skill">PenglongHuang/chinese-novelist-skill</a>；<a href="https://github.com/PenglongHuang/chinese-novelist-skill/blob/15b6100ceb38b0cda3c0b8fc8934fa68da520cc7/README.md">固定 README，15b6100ceb38b0cda3c0b8fc8934fa68da520cc7</a>；README 标识 2.4.0，MIT。</li>
+<li><strong>证据等级：源码或文档可见；项目截图可见；本次未实测。</strong> 项目声称三层问答、串行/子 Agent/Agent Teams、章节审读与断点续写。截图：<a href="https://github.com/PenglongHuang/chinese-novelist-skill/blob/15b6100ceb38b0cda3c0b8fc8934fa68da520cc7/assets/workbench-shelf.png">书房进度</a>。这些声明不等于对任意宿主或模型组合都已验证。</li>
+<li><strong>客户端</strong>：依托 Codex CLI、Claude Code 等宿主；自带只读本地书房。<strong>推理</strong>：由宿主和配置的模型服务决定，不能由 Skill 本身推定支持自动路由或本地模型。<strong>交接</strong>：README 提及子 Agent 并行或 Agent Teams，具体宿主支持、交接与冲突处理待实测。<strong>存储</strong>：README 示例显示 <code>.chinese-novelist/</code> 下大纲、人物档案、章节、写作计划 JSON 和摘要；具体路径视运行目录与宿主而定。</li>
+<li><strong>可借鉴</strong>：用章节状态 JSON、人物档案、逐章摘要保存可读的中间状态；与人工审核结合，避免只保留最后一篇正文。</li>
+</ul>
+<p>机制示意：</p>
+<p><code>问答 → 规划确认 → 写作模式选择 → 章节文件 → 校验/修复 → 本地书房</code></p>
+<p><code>└→ 写作计划记录 → 中断续写（项目声明）</code></p>
+<p><strong>可复制检查命令</strong>（只读文档；通过条件：显示中断续写、多 Agent 及写作计划条目）：</p>
+<pre><code class="language-sh">gh api 'repos/PenglongHuang/chinese-novelist-skill/contents/README.md?ref=15b6100ceb38b0cda3c0b8fc8934fa68da520cc7' --jq .content | base64 -D | rg -n '中断续写|子Agent|写作计划'
+</code></pre>
+<p><strong>人工复现下一步</strong>：审阅 Skill 和宿主权限后，依项目 README 安装到受控环境，要求用统一样题只写一章；记录宿主、模型和输出路径，保存中途状态后中断重启，比较章节文件是否重复。安装与运行均未执行。</p>
+<h2>4. Pagekin：人物状态与作者主导审稿</h2>
+<ul>
+<li>仓库：<a href="https://github.com/EthanYoQ/Pagekin">EthanYoQ/Pagekin</a>；<a href="https://github.com/EthanYoQ/Pagekin/blob/3c8fb70ed9122540f3a25fa5ce5e4e23c0303011/README.md">固定 README，3c8fb70ed9122540f3a25fa5ce5e4e23c0303011</a>；GPL-3.0。项目名此前为 AI Novel Writer；与名称相同的其他仓库不能视为同一项目。</li>
+<li><strong>证据等级：官方演示可见；本次未实测。</strong> README 展示人物时间线动图，并声明作者可逐段接受改稿、AI 不直接覆盖原文；<a href="https://github.com/EthanYoQ/Pagekin/blob/3c8fb70ed9122540f3a25fa5ce5e4e23c0303011/docs/assets/readme/pagekin-1.5.3-timeline-zh.gif">官方人物时间线动图</a>。</li>
+<li><strong>客户端</strong>：Windows/macOS 桌面应用；<strong>推理</strong>：自配远端供应商或 Ollama；如需离线还要检查默认、分工、检索、重排模型位置。<strong>交接</strong>：按蓝图、人物状态、摘要与伏笔组装上下文，分工模型配置不等于多智能体自动交接。<strong>存储</strong>：本机作品目录与 SQLite；调用模型会发送有关上下文；启用 WebDAV 备份会上传存档。模型键、使用情况报告与知识库条款详见固定版本 README 与 FAQ。</li>
+<li><strong>可借鉴</strong>：人物状态按章节取值，以及改稿与原文逐段比对、人工接受。模型不总是能检测所有前后矛盾，需基于真实样题核验。</li>
+</ul>
+<p>机制示意：</p>
+<p><code>设定 → 章节蓝图 → 按章读取人物状态/伏笔 → 模型生成或审稿 → 作者逐段接受 → 本机保存</code></p>
+<p><code>└→ 可选云端模型 / 本机 Ollama（按设置）</code></p>
+<p><strong>可复制检查命令</strong>（只读文档；通过条件：显示 Ollama、本机 SQLite 和人物状态）：</p>
+<pre><code class="language-sh">gh api 'repos/EthanYoQ/Pagekin/contents/README.md?ref=3c8fb70ed9122540f3a25fa5ce5e4e23c0303011' --jq .content | base64 -D | rg -n '人物状态按章|Ollama|SQLite'
+</code></pre>
+<p><strong>人工复现下一步</strong>：从官方 Release 核对版本及系统提示，再安装配置本地 Ollama 或远程 API，录入样题，保存两章后检查角色状态随章节变化及原稿对比；恢复和跨模型交接均未测。macOS 包签名与公证状态以项目安装说明及实际下载版本为准。</p>
+<h2>5. OpenFic：可配置小说 Agent 与本地资料</h2>
+<ul>
+<li>仓库：<a href="https://github.com/syrizelink/OpenFic">syrizelink/OpenFic</a>；<a href="https://github.com/syrizelink/OpenFic/blob/28e29b4a91178cf44ea9ba68c824aa7aecd5634c/README.md">固定 README，28e29b4a91178cf44ea9ba68c824aa7aecd5634c</a>；Apache-2.0。</li>
+<li><strong>证据等级：源码或文档可见；项目截图可见；本次未实测。</strong> README 声称可配置 Agent、Prompt 和工作流，支持兼容 OpenAI API 的模型、本地持久化和语义检索；<a href="https://github.com/syrizelink/OpenFic/blob/28e29b4a91178cf44ea9ba68c824aa7aecd5634c/demo.png">官方界面截图</a>。不要把本地持久化理解为远端推理时文本不离开电脑。</li>
+<li><strong>客户端</strong>：桌面应用或浏览器访问本地服务；Docker、pip 为项目列出的运行入口。<strong>推理</strong>：用户配置供应商或兼容 API 的模型；本地服务是否可用、是否能自动分配模型未测。<strong>交接</strong>：可配置 Agent 与工作流，README 未给出足以证明本次任务的节点交接及恢复细节。<strong>存储</strong>：项目声明本地持久化；Docker 示例将卷挂载到 <code>/data</code>；不同安装方式数据路径与远程请求范围需查相应文档和实际配置。</li>
+<li><strong>可借鉴</strong>：把小说资料、可编辑 Prompt 和工作流放在同一界面。先检验各 Agent 的输入输出与失败恢复，不以概念名当成可靠能力。</li>
+</ul>
+<p>机制示意：</p>
+<p><code>作品资料（本地） → 检索上下文 → 自定义 Agent / 提示词 → 候选正文 → 人工编辑</code></p>
+<p><code>└→ 用户配置的模型端点（本地或远端待确认）</code></p>
+<p><strong>可复制检查命令</strong>（只读文档；通过条件：显示工作流、本地持久化和启动入口）：</p>
+<pre><code class="language-sh">gh api 'repos/syrizelink/OpenFic/contents/README.md?ref=28e29b4a91178cf44ea9ba68c824aa7aecd5634c' --jq .content | base64 -D | rg -n '本地持久化|定制化工作流|openfic serve'
+</code></pre>
+<p><strong>人工复现下一步</strong>：阅读固定 README 后，隔离环境安装，配置自己的兼容服务，输入统一样题，逐项记录 Agent、模型端点、作品保存位置及审核结果；模拟超时前先备份测试数据，核对产物及重试次数。以上均未实测。</p>
+<h2>本次实际检查与边界</h2>
+<p>五条只读文档检查命令已在 macOS 运行并返回所述文本。所有评分仅基于 README 的可见材料与项目元数据，<strong>不是项目已运行的性能或可靠性评级</strong>；未使用远程模型、不产生推理费用。候选排名可由主研究依据完整候选池统一调整。对于用户要求的同样题、单模型基线、本地/远端调用、多 Agent 交接、超时/退回、幂等和工时成本对比，本批没有实测数据，应标未验证。</p>
+<hr />
+<h1>补充候选 D：StoryForge 与 Denova</h1>
+<p>核验日：2026-12-13（北京时间）。统一样题：缺水城市里修表匠林禾持有能预告一小时后雨水、每用一次失去一段记忆的手表；目标为约 150 字场景，含具体选择、代价和悬念。两者均适配小说创作与工作台场景，列为候选。以下分数是按 README 可见机制判断的适配度，<strong>不是实测表现</strong>；分项为业务 40、本地与远程协同 30、追踪恢复 20、维护许可 10，总分 100。</p>
+<table>
+<thead>
+<tr>
+<th>仓库</th>
+<th style="text-align: right;">业务</th>
+<th style="text-align: right;">协同</th>
+<th style="text-align: right;">追踪恢复</th>
+<th style="text-align: right;">维护许可</th>
+<th style="text-align: right;">总分</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StoryForge</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">87</td>
+<td>小说、审校和多载体资产适配；云 API、本地兼容服务、任务预设均有文档，但未验证自动选模和多 Agent；记录、版本保护与节点恢复有清晰边界，节点仍预览；单人维护、MIT。</td>
+</tr>
+<tr>
+<td>Denova</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">85</td>
+<td>写作、资料库、审阅可支持统一样题；多运行时与 SubAgent 按宿主支持而异，端点实际兼容未实测；本地版本和暂停恢复见文档，故障去重未测；Beta、Apache-2.0。</td>
+</tr>
+</tbody>
+</table>
+<h2>1. StoryForge · 故事熔炉</h2>
+<ul>
+<li><a href="https://github.com/yuanbw2025/storyforge">项目</a>；<a href="https://github.com/yuanbw2025/storyforge/blob/17ac501375ea5adc467d26a078c14933ca48df7c/README.md">固定版本 README</a>；提交 <code>17ac501375ea5adc467d26a078c14933ca48df7c</code>；MIT。README 声明由一人维护，节点和互动产品为预览，截图是更早版本，不能当作当前主干运行实证。</li>
+<li><strong>依据与状态</strong>：源码或文档可见；官方界面可见；本次未启动或调用模型。官方图像如 <a href="https://github.com/yuanbw2025/storyforge/blob/17ac501375ea5adc467d26a078c14933ca48df7c/docs/assets/readme/data-current.png">数据管理</a> 为项目方提供，并非本次截图。</li>
+<li><strong>客户端</strong>：本地 Node/Vite 浏览器工作台；另有项目方线上体验版，但 README 称体验版关闭 API、AI 生成和外部服务，不能作为模型联调证据。</li>
+<li><strong>推理</strong>：配置云 API，或 Ollama/LM Studio 等兼容端点；本地版本还可使用 Codex app-server，但 Codex 客户端在本机不意味着模型推理必然在本机。任务预设是按任务配置模型，不能直接等同模型自动择优。</li>
+<li><strong>交接与状态</strong>：文档描述生成节点、输入输出、运行到目标节点、候选和作者采纳，以及运行契约、事件与回执；不据此认定实际有多 Agent 自主交接。已保存候选刷新后可恢复；继续生成需另行操作。结果未知时项目称不自动重发；不能据此推断所有通道都具备幂等恢复。</li>
+<li><strong>数据</strong>：作品与存档放当前站点的 IndexedDB；密钥默认保存在会话、明确选择记住时放 localStorage；云模型会收到必要上下文；跨浏览器、域名或端口需先做完整备份。项目的可选 Gist 备份会将项目 JSON 上传，非端到端加密。</li>
+<li><strong>可借鉴</strong>：任务输入与版本绑定、候选需人工采纳、恢复已保存结果后不盲目重发。</li>
+</ul>
+<p>中文机制示意（据文档重绘）：</p>
+<p><code>样题 → 故事设定与章节计划 → 指定任务模型 → 生成候选 → 作者采纳 → 本地 IndexedDB</code></p>
+<p><code>└→ 事件/检查点/回执 → 已保存结果恢复；继续生成须另行操作</code></p>
+<p><strong>只读检查命令</strong>：通过条件是列出本机 Codex 配置、刷新恢复和 IndexedDB 说明；需要 macOS 的 <code>base64 -D</code>、<code>gh</code> 与 <code>rg</code>：</p>
+<pre><code class="language-sh">gh api 'repos/yuanbw2025/storyforge/contents/README.md?ref=17ac501375ea5adc467d26a078c14933ca48df7c' --jq .content | base64 -D | rg -n '本机 Codex|断线后|IndexedDB|刷新后可先恢复'
+</code></pre>
+<p>此命令已返回目标说明。真实试跑应按固定 README，在隔离目录和受控端点安装，输入统一样题，先做一版单模型，再查看已保存候选、刷新并记录人工采纳和实际请求次数；本次未执行。README 列出的源码启动入口为 <code>npm ci</code> 后 <code>npm run dev</code>，需要 Node/npm，安装可能联网和执行依赖脚本，应先审阅源码。</p>
+<h2>2. Denova</h2>
+<ul>
+<li><a href="https://github.com/alfredxw/denova">项目</a>；<a href="https://github.com/alfredxw/denova/blob/ef43570ddfaa0d91d24fe9d0c48cf57cfee14e6b/README.md">固定版本 README</a>；提交 <code>ef43570ddfaa0d91d24fe9d0c48cf57cfee14e6b</code>；README 标识 v0.9.0 Beta，Apache-2.0。</li>
+<li><strong>依据与状态</strong>：源码或文档可见；项目方截图可见；本次未启动或调用模型。<a href="https://github.com/alfredxw/denova/blob/ef43570ddfaa0d91d24fe9d0c48cf57cfee14e6b/img/ide.png">写作界面</a>、<a href="https://github.com/alfredxw/denova/blob/ef43570ddfaa0d91d24fe9d0c48cf57cfee14e6b/img/review.png">修改审阅</a> 是项目方图片；<a href="https://github.com/alfredxw/denova/blob/ef43570ddfaa0d91d24fe9d0c48cf57cfee14e6b/docs/cli-runtimes.md">CLI 运行时说明</a> 对 Grok/Antigravity 适配有进一步边界。</li>
+<li><strong>客户端</strong>：Windows/macOS 桌面版或本机/服务器启动后通过浏览器访问的 WebUI；README 称桌面 Beta 未做 Apple Developer ID 签名、公证或 Windows 代码签名。</li>
+<li><strong>推理</strong>：Native 或 Codex/Claude Code/Grok/Antigravity CLI 等运行时，支持设置模型供应商和兼容端点；各运行时模型能力不同，是否本机推理取决于具体端点，不能从本机 CLI 推断。可选决策模型只在文档指定的语义分类等场景使用，并非通用自动选模证明。</li>
+<li><strong>交接与恢复</strong>：README 声称支持 Agent、SubAgent、多个会话与暂停恢复，能力按运行时而异；文件修改可审阅或撤销，本地版本支持差异查看和历史恢复。项目运行时文档描述部分工具回执和传输重放处理，但不代表所有任务或供应商均已实测幂等。</li>
+<li><strong>数据</strong>：作品以本地项目文件与本地版本管理为核心，README 支持打开已有目录；具体状态数据库、日志与配置文件路径需另查并实测。向所选服务发送内容的范围依模型与运行时配置，不能把本机工作台等同完全离线。正式发布版的使用统计须按 README 和设置核对。</li>
+<li><strong>可借鉴</strong>：让 Agent 文件变更进入可比对、可撤销的审阅流程；用会话和运行时标识记录任务，而不是只保留最终文本。</li>
+</ul>
+<p>中文机制示意（据文档重绘）：</p>
+<p><code>样题 → 项目文件/资料库 → 选运行时与模型 → Agent（可按运行时委派 SubAgent） → 变更审阅</code></p>
+<p><code>└→ 本地版本/差异/恢复</code></p>
+<p><strong>只读检查命令</strong>：通过条件是显示 SubAgent、版本恢复、模型配置与启动入口：</p>
+<pre><code class="language-sh">gh api 'repos/alfredxw/denova/contents/README.md?ref=ef43570ddfaa0d91d24fe9d0c48cf57cfee14e6b' --jq .content | base64 -D | rg -n 'SubAgent|版本与恢复|配置.*模型|bootstrap.sh'
+</code></pre>
+<p>此命令已返回目标说明。真实试跑应在隔离环境按 README 准备 Go、Node、pnpm 与 ripgrep，再从源码启动；输入统一样题、记录具体模型和运行时，检查修改审阅、暂停/恢复和重复写入。本次未执行。固定 README 将 <code>./scripts/bootstrap.sh</code> 列为源码入口，运行前应先审阅脚本及依赖，不应直接执行未经检查的网络安装脚本。</p>
+<p><strong>限制</strong>：两条命令只核查文档，不是任务试跑；同样题基线、远程与本地推理、Agent 实际交接、故障与幂等、耗时费用均未验证。评分可在完整候选池中统一复核，不能用 Stars 或仓库描述证明质量。</p><p><a href="./">← 返回首页</a></p></main></body></html>
