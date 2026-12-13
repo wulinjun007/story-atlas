@@ -14,6 +14,15 @@ function selectStage(index, focus = false){
   byId('stage-panel').setAttribute('aria-labelledby',`tab-${index}`);
   byId('stage-label').textContent=`阶段 0${index+1} / 05`;
   for (const key of ['title','summary','input','action','pass','prompt']) byId(`stage-${key}`).textContent=item[key];
+  // Animate only as feedback to an intentional tab change, respecting system motion settings.
+  if (selectStage.hasRendered && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const panel = byId('stage-panel');
+    if (typeof panel.animate === 'function') {
+      if (selectStage.animation) selectStage.animation.cancel();
+      selectStage.animation = panel.animate([{opacity:0.78,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'ease-out'});
+    }
+  }
+  selectStage.hasRendered = true;
   if(focus) tabs[index].focus();
 }
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectStage(i));tab.addEventListener('keydown',event=>{let next;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(i+1)%tabs.length;if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(i-1+tabs.length)%tabs.length;if(event.key==='Home')next=0;if(event.key==='End')next=tabs.length-1;if(next!==undefined){event.preventDefault();selectStage(next,true)}})});
@@ -29,3 +38,7 @@ byId('clear-brief').addEventListener('click',()=>{if(!confirm('确定清空当�
 async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let success=false;try{success=document.execCommand('copy')}catch(_){}t.remove();return success}}
 byId('copy-brief').addEventListener('click',async()=>{const v=Object.fromEntries(fields.map(x=>[x.dataset.save,x.value.trim()]));if(!Object.values(v).some(Boolean)){setNotice('请先填写故事卡，再复制。');return}const ok=await copyText(`故事命题卡\n写给谁看：${v.reader}\n主角与目标：${v.protagonist}\n阻碍与代价：${v.obstacle}\n读者感受：${v.promise}`);setNotice(ok?'故事卡已复制。':'复制不可用，请手动选择并复制。')});
 byId('copy-prompt').addEventListener('click',async()=>{const ok=await copyText(byId('stage-prompt').textContent);byId('prompt-status').textContent=ok?'提示词已复制':'复制失败，请手动选择文本';byId('copy-prompt').textContent=ok?'已复制':'请手动复制';setTimeout(()=>byId('copy-prompt').textContent='复制',2000)});
+
+// Native details keeps the navigation keyboard accessible; close it after a destination is chosen.
+const mobileMenu = document.querySelector('.mobile-menu');
+if (mobileMenu) mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { mobileMenu.open = false; }));

@@ -10,7 +10,9 @@
 
 - `index.html`, `style.css`, `app.js`：主页、样式和本地交互。
 - `deep.html`：专业方法、一手素材、需求重写、风险与思维模型。
-- `research.html`：工作流项目的初评、中文机制示意、分支和验证限制。
+- `research.html` / `workflow-maps.html`：工作流初评、20 项中文机制示意、分支和验证限制。
+- `design50.html` / `DESIGN50.md`：设计系统仓库前 50 与一手设计规范。
+- `assets/`：原创 AI 生成插画和流程图；插画已在页面标注。
 - `benchmark.html` / `BENCHMARK-QA.md`：GitHub 原榜、资料来源及验收记录。
 - `performance.html` / `PERFORMANCE-REVIEW.md`：性能基线与 100 倍目标研究。
 - `RANKING.md` 和 `WORKFLOW-RESEARCH.md`：部分可编辑的研究来源；完整补充研究已经整合于 `research.html`。

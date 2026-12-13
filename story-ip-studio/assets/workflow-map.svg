@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+<title id="title">故事创作与审核流程示意</title><desc id="desc">从故事命题经过创作、审稿与作者确认进入作品档案；模型超时后保留检查点并确认后重试，作者退回时保留旧稿并定向修改。此图是建议流程，不表示任何工具已经实测通过。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#57708e"/></marker><marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9c7951"/></marker></defs>
+<rect width="1200" height="560" rx="32" fill="#f1f5f8"/>
+<g font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif">
+<text x="56" y="62" fill="#3a5877" font-size="15" font-weight="700" letter-spacing="3">STORY WORKFLOW / 机制示意</text>
+<text x="56" y="105" fill="#17263b" font-size="32" font-weight="700">一份作品，经过哪些判断？</text>
+<text x="56" y="134" fill="#52677b" font-size="16">作者保留创作与确认权；所有分支均需在选定工具中另行验证。</text>
+<g fill="none" stroke="#57708e" stroke-width="2" marker-end="url(#arrow)"><path d="M 250 244 H 276"/><path d="M 474 244 H 500"/><path d="M 698 244 H 724"/><path d="M 922 244 H 948"/></g>
+<g fill="#fff" stroke="#cfdde8" stroke-width="1.5"><rect x="56" y="190" width="194" height="110" rx="16"/><rect x="280" y="190" width="194" height="110" rx="16"/><rect x="504" y="190" width="194" height="110" rx="16"/><rect x="728" y="190" width="194" height="110" rx="16"/><rect x="952" y="190" width="192" height="110" rx="16"/></g>
+<g fill="#4d6f99" font-size="13" font-weight="700"><text x="76" y="218">01 / INPUT</text><text x="300" y="218">02 / DRAFT</text><text x="524" y="218">03 / REVIEW</text><text x="748" y="218">04 / DECIDE</text><text x="972" y="218">05 / ARCHIVE</text></g>
+<g fill="#1b2d43" font-size="20" font-weight="700"><text x="76" y="248">故事命题</text><text x="300" y="248">场景候选</text><text x="524" y="248">连续性审稿</text><text x="748" y="248">作者确认</text><text x="972" y="248">作品档案</text></g>
+<g fill="#506479" font-size="14"><text x="76" y="276">人物、欲望与代价</text><text x="300" y="276">模型与作者共同构思</text><text x="524" y="276">问题指向具体段落</text><text x="748" y="276">采纳或退回修改</text><text x="972" y="276">版本、反馈与来源</text></g>
+<path d="M377 301 V354 H119" fill="none" stroke="#9c7951" stroke-width="2" marker-end="url(#amber)"/>
+<path d="M825 301 V354 H830" fill="none" stroke="#57708e" stroke-width="2"/>
+<rect x="56" y="355" width="494" height="124" rx="16" fill="#fcf8f0" stroke="#eadcc5"/><rect x="574" y="355" width="570" height="124" rx="16" fill="#e9eff6" stroke="#cbd9e7"/>
+<g fill="#826340" font-size="14" font-weight="700"><text x="78" y="386">异常路径 / 模型超时</text></g><g fill="#3f5670" font-size="14" font-weight="700"><text x="596" y="386">反馈路径 / 人工退回</text></g>
+<g fill="#283d52" font-size="18" font-weight="600"><text x="78" y="419">保留检查点 → 核对结果 → 再次调用</text><text x="596" y="419">保留原稿 → 标注问题 → 定向修改 → 重新审核</text></g>
+<g fill="#637486" font-size="14"><text x="78" y="450">记录调用状态；避免未经确认重复执行。</text><text x="596" y="450">审核与正文版本关联；作者决定何时提交。</text></g>
+</g></svg>
